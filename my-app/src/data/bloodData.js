@@ -53,6 +53,46 @@ export function getCoordsForPlace(placeStr) {
 // Supported Standard Blood Groups
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
+// Bilingual Blood Donation Quotes (English & Malayalam)
+export const BLOOD_DONATION_QUOTES = [
+  {
+    id: "q1",
+    tag: "Gift of Life",
+    en: "A single drop of your blood can give someone a whole lifetime.",
+    ml: "നിങ്ങളുടെ ഒരു തുള്ളി രക്തം മറ്റൊരാൾക്ക് ഒരു ആയുസ്സ് മുഴുവൻ സമ്മാനിച്ചേക്കാം."
+  },
+  {
+    id: "q2",
+    tag: "Be a Hero",
+    en: "Donate blood today — because tomorrow, someone you love may need a hero.",
+    ml: "ഇന്ന് രക്തം ദാനം ചെയ്യൂ — നാളെ നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കും ഒരു ജീവൻരക്ഷകനെ ആവശ്യമായി വന്നേക്കാം."
+  },
+  {
+    id: "q3",
+    tag: "Save a Life",
+    en: "You don't need to be a doctor to save a life; just roll up your sleeve and donate.",
+    ml: "ഒരു ജീവൻ രക്ഷിക്കാൻ ഡോക്ടറാകണമെന്നില്ല; രക്തദാനത്തിനായി കൈനീട്ടിയാൽ മാത്രം മതി."
+  },
+  {
+    id: "q4",
+    tag: "Humanity",
+    en: "Blood cannot be manufactured in factories; it only comes from generous hearts.",
+    ml: "രക്തം ഫാക്ടറികളിൽ നിർമ്മിക്കാനാവില്ല; അത് കരുണയുള്ള ഹൃദയങ്ങളിൽ നിന്ന് മാത്രമേ ലഭിക്കൂ."
+  },
+  {
+    id: "q5",
+    tag: "Second Chance",
+    en: "Share life, give blood — every unit donated is a second chance at life.",
+    ml: "ജീവൻ പങ്കുവെക്കൂ, രക്തം ദാനം ചെയ്യൂ — ഓരോ തുള്ളിയും മറ്റൊരാൾക്ക് രണ്ടാം ജന്മമാണ്."
+  },
+  {
+    id: "q6",
+    tag: "Silent Heroes",
+    en: "Real heroes don't wear capes; they donate blood and save lives silently.",
+    ml: "യഥാർത്ഥ നായകന്മാർ നിശ്ശബ്ദരായി രക്തം ദാനം ചെയ്ത് ജീവനുകൾ രക്ഷിക്കുന്നവരാണ്."
+  }
+];
+
 // Admin Passcode for Delete / Remove permissions (change anytime)
 export const ADMIN_PASSCODE = "300503";
 

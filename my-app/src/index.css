@@ -2,7 +2,7 @@
    DYS REDLINK — PREMIUM CLINICAL DESIGN SYSTEM
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* Primary Ruby-Crimson Lifeline Palette */
@@ -72,6 +72,7 @@
   /* Typography */
   --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ml: 'Noto Sans Malayalam', 'Plus Jakarta Sans', sans-serif;
 
   --transition-fast: 0.16s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-smooth: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
