@@ -21,7 +21,8 @@ function QuoteArtwork({ visual, quoteId }) {
       <span className="quote-spark quote-spark--3" />
 
       {visual === "lifeline" && (
-        <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
+        <div className="quote-svg-float">
+          <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
           <defs>
             <radialGradient id="dropGrad" cx="42%" cy="32%" r="68%">
               <stop offset="0%" stopColor="#fda4af" />
@@ -62,11 +63,13 @@ function QuoteArtwork({ visual, quoteId }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </svg>
+          </svg>
+        </div>
       )}
 
       {visual === "heart" && (
-        <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
+        <div className="quote-svg-float quote-svg-float--heart">
+          <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
           <defs>
             <radialGradient id="heartGrad" cx="45%" cy="35%" r="65%">
               <stop offset="0%" stopColor="#fecdd3" />
@@ -97,11 +100,13 @@ function QuoteArtwork({ visual, quoteId }) {
           />
           <circle className="q-orbit-dot q-orbit-dot--1" cx="76" cy="54" r="4" fill="#fb7185" />
           <circle className="q-orbit-dot q-orbit-dot--2" cx="186" cy="58" r="3.5" fill="#38bdf8" />
-        </svg>
+          </svg>
+        </div>
       )}
 
       {visual === "network" && (
-        <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
+        <div className="quote-svg-float">
+          <svg className="quote-art-svg" viewBox="0 0 260 180" fill="none">
           <defs>
             <linearGradient id="netLine" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#fb7185" />
@@ -132,7 +137,8 @@ function QuoteArtwork({ visual, quoteId }) {
           <circle cx="196" cy="118" r="4.5" fill="#ffffff" />
           <circle className="q-node-pulse" cx="130" cy="112" r="10" fill="#10b981" />
           <circle cx="130" cy="112" r="4" fill="#ffffff" />
-        </svg>
+          </svg>
+        </div>
       )}
 
       {visual === "emblem" && (
