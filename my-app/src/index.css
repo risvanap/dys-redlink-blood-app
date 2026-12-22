@@ -177,7 +177,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.quote-visual-stage):not(.quote-visual-stage *):not(.quote-svg-float):not(.quote-progress-fill):not(.quote-body--animated),
+  *:not(.dys-quote-card):not(.dys-quote-card *):not(.quote-visual-stage):not(.quote-visual-stage *):not(.quote-svg-float):not(.quote-progress-fill):not(.quote-body--animated),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

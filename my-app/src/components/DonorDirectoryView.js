@@ -20,7 +20,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { BLOOD_GROUPS } from "../data/bloodData";
 import DonorCard from "./DonorCard";
 import { CampSpotlightStrip } from "./CampGalleryView";
-import QuoteBanner from "./QuoteBanner";
+import QuoteSlideshow from "./QuoteSlideshow";
 
 export default function DonorDirectoryView({
   isMobile,
@@ -59,8 +59,8 @@ export default function DonorDirectoryView({
 
   return (
     <section className={`directory-section ${isMobile ? "directory-section--mobile" : "directory-section--desktop"}`}>
-      {/* Opening Bilingual Blood Donation Quotes (English & Malayalam) */}
-      <QuoteBanner isMobile={isMobile} />
+      {/* Opening Bilingual Blood Donation Quotes Slideshow (English & Malayalam) */}
+      <QuoteSlideshow variant="split" intervalMs={5500} />
 
       {/* Search & Filter Panel */}
       <div className="filter-panel">

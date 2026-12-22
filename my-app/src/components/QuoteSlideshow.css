@@ -1,0 +1,206 @@
+.dys-quote-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, rgba(15, 23, 42, 0.08));
+  border-radius: 20px;
+  box-shadow: var(--shadow-md, 0 12px 32px rgba(15, 23, 42, 0.07));
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  margin-bottom: 16px;
+}
+
+.dys-quote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--card-border, rgba(15, 23, 42, 0.08));
+  flex-wrap: wrap;
+}
+
+.dys-badges, .dys-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dys-thought-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e11d48;
+  background: rgba(225, 29, 72, 0.1);
+  padding: 5px 11px;
+  border-radius: 9999px;
+}
+
+.dys-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e11d48;
+}
+
+.dys-theme-pill, .dys-counter {
+  font-family: "Outfit", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary, #475569);
+  background: var(--input-bg, #f8fafc);
+  border: 1px solid var(--card-border, rgba(15, 23, 42, 0.08));
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.dys-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid var(--card-border, rgba(15, 23, 42, 0.1));
+  background: var(--input-bg, #f8fafc);
+  color: var(--text-secondary, #475569);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.dys-icon-btn:hover {
+  background: #e11d48;
+  color: #ffffff;
+  border-color: #e11d48;
+}
+
+.dys-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 300px;
+}
+
+.dys-photo-wrap {
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.dys-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: dysFadeIn 0.45s ease;
+}
+
+@keyframes dysFadeIn {
+  from { opacity: 0.35; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.dys-text-wrap {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dys-en {
+  font-family: "Outfit", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+  margin: 0 0 12px;
+  line-height: 1.38;
+}
+
+.dys-ml {
+  font-family: "Noto Sans Malayalam", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--primary, #e11d48);
+  line-height: 1.7;
+}
+
+.dys-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.55);
+  color: #ffffff;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.dys-arrow:hover { background: #e11d48; }
+.dys-arrow.prev { left: 10px; }
+.dys-arrow.next { right: 10px; }
+
+.dys-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px;
+  border-top: 1px solid var(--card-border, rgba(15, 23, 42, 0.08));
+  background: var(--input-bg, #f8fafc);
+}
+
+.dys-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(100, 116, 139, 0.35);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.dys-dot.active {
+  width: 26px;
+  background: #e11d48;
+}
+
+/* Optional Photo Banner Overlay Variant: <QuoteSlideshow variant="overlay" /> */
+.dys-stage.dys-overlay {
+  display: block;
+  min-height: 380px;
+}
+
+.dys-stage.dys-overlay .dys-photo-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.dys-stage.dys-overlay .dys-photo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.86) 100%);
+}
+
+.dys-stage.dys-overlay .dys-text-wrap {
+  position: relative;
+  z-index: 2;
+  min-height: 380px;
+  justify-content: flex-end;
+  padding: 32px 52px;
+}
+
+.dys-stage.dys-overlay .dys-en { color: #ffffff; }
+.dys-stage.dys-overlay .dys-ml { color: #e2e8f0; border-left-color: #fb7185; }
+
+@media (max-width: 760px) {
+  .dys-quote-card { margin-bottom: 12px; }
+  .dys-stage { grid-template-columns: 1fr; }
+  .dys-photo-wrap { aspect-ratio: 16 / 9; }
+  .dys-text-wrap { padding: 18px; }
+  .dys-en { font-size: 1.12rem; }
+}

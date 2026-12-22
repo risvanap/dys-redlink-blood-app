@@ -114,8 +114,8 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByText("ICU Emergency")).toBeInTheDocument();
     expect(screen.queryByText("Expired Old Case")).not.toBeInTheDocument();
 
-    // Bilingual blood donation quotes (English & Malayalam) with animated visual stage
-    expect(container.querySelector(".quote-visual-stage")).toBeInTheDocument();
+    // Bilingual blood donation quote slideshow (English & Malayalam) with photos
+    expect(container.querySelector(".dys-quote-card")).toBeInTheDocument();
     expect(
       screen.getByText(/A single drop of your blood can give someone a whole lifetime/i)
     ).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(container.querySelector(".mob-bottom-nav")).toBeInTheDocument();
     expect(container.querySelector(".mob-sos-ticker")).toBeInTheDocument();
     expect(screen.getByText("Arjun Menon")).toBeInTheDocument();
-    expect(container.querySelector(".quote-spotlight-card--mobile")).toBeInTheDocument();
+    expect(container.querySelector(".dys-quote-card")).toBeInTheDocument();
 
     // Navigate to Guide tab -> segmented switch between Compatibility, Checklist & Camp Photos
     fireEvent.click(screen.getByRole("button", { name: /Guide/i }));
