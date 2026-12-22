@@ -197,10 +197,30 @@
 .dys-stage.dys-overlay .dys-en { color: #ffffff; }
 .dys-stage.dys-overlay .dys-ml { color: #e2e8f0; border-left-color: #fb7185; }
 
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .dys-quote-card { margin-bottom: 12px; }
-  .dys-stage { grid-template-columns: 1fr; }
-  .dys-photo-wrap { aspect-ratio: 16 / 9; }
-  .dys-text-wrap { padding: 18px; }
+  .dys-stage {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .dys-photo-wrap {
+    aspect-ratio: 1 / 1;
+    max-height: 360px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b1020;
+  }
+  .dys-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+  .dys-arrow {
+    top: 34%;
+  }
+  .dys-text-wrap { padding: 16px 18px; }
   .dys-en { font-size: 1.12rem; }
 }
