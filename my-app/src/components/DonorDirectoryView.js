@@ -59,8 +59,8 @@ export default function DonorDirectoryView({
 
   return (
     <section className={`directory-section ${isMobile ? "directory-section--mobile" : "directory-section--desktop"}`}>
-      {/* Opening Bilingual Blood Donation Quotes Slideshow (English & Malayalam) */}
-      <QuoteSlideshow variant="split" intervalMs={5500} />
+      {/* Opening Bilingual Blood Donation Photo Banner Slideshow */}
+      <QuoteSlideshow variant="overlay" intervalMs={5500} />
 
       {/* Search & Filter Panel */}
       <div className="filter-panel">

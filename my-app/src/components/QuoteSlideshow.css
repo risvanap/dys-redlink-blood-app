@@ -168,7 +168,7 @@
   background: #e11d48;
 }
 
-/* Optional Photo Banner Overlay Variant: <QuoteSlideshow variant="overlay" /> */
+/* Photo Banner Overlay Variant: <QuoteSlideshow variant="overlay" /> */
 .dys-stage.dys-overlay {
   display: block;
   min-height: 380px;
@@ -179,11 +179,21 @@
   inset: 0;
 }
 
+.dys-stage.dys-overlay .dys-photo {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
 .dys-stage.dys-overlay .dys-photo-wrap::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.86) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.08) 0%,
+    rgba(15, 23, 42, 0.42) 46%,
+    rgba(8, 10, 15, 0.92) 100%
+  );
 }
 
 .dys-stage.dys-overlay .dys-text-wrap {
@@ -194,8 +204,16 @@
   padding: 32px 52px;
 }
 
-.dys-stage.dys-overlay .dys-en { color: #ffffff; }
-.dys-stage.dys-overlay .dys-ml { color: #e2e8f0; border-left-color: #fb7185; }
+.dys-stage.dys-overlay .dys-en {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.dys-stage.dys-overlay .dys-ml {
+  color: #f1f5f9;
+  border-left-color: #fb7185;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
 
 @media (max-width: 899px) {
   .dys-quote-card { margin-bottom: 12px; }
@@ -223,4 +241,39 @@
   }
   .dys-text-wrap { padding: 16px 18px; }
   .dys-en { font-size: 1.12rem; }
+
+  /* Mobile Photo Banner Overlay: preserve 1:1 full photo without cropping */
+  .dys-stage.dys-overlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    aspect-ratio: 1 / 1;
+    min-height: 320px;
+    max-height: 410px;
+  }
+  .dys-stage.dys-overlay .dys-photo-wrap {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .dys-stage.dys-overlay .dys-photo {
+    object-fit: cover;
+    object-position: center 22%;
+  }
+  .dys-stage.dys-overlay .dys-text-wrap {
+    min-height: auto;
+    padding: 20px 18px 16px;
+  }
+  .dys-stage.dys-overlay .dys-arrow {
+    top: 36%;
+  }
+  .dys-stage.dys-overlay .dys-en {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+  .dys-stage.dys-overlay .dys-ml {
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
 }

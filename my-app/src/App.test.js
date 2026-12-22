@@ -114,8 +114,9 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByText("ICU Emergency")).toBeInTheDocument();
     expect(screen.queryByText("Expired Old Case")).not.toBeInTheDocument();
 
-    // Bilingual blood donation quote slideshow (English & Malayalam) with photos
+    // Bilingual blood donation photo banner (English & Malayalam, overlay variant)
     expect(container.querySelector(".dys-quote-card")).toBeInTheDocument();
+    expect(container.querySelector(".dys-stage.dys-overlay")).toBeInTheDocument();
     expect(
       screen.getByText(/A single drop of your blood can give someone a whole lifetime/i)
     ).toBeInTheDocument();
