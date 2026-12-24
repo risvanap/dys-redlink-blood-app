@@ -99,9 +99,6 @@ export const BLOOD_DONATION_QUOTES = [
   }
 ];
 
-// Admin Passcode for Delete / Remove permissions (change anytime)
-export const ADMIN_PASSCODE = "300503";
-
 // Whole blood donation cooldown period (days)
 export const DONATION_COOLDOWN_DAYS = 90;
 

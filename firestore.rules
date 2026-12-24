@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Voluntary Donors directory
+    match /donors/{donorId} {
+      allow read, create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    // Live Emergency SOS Alerts
+    match /urgent_requests/{sosId} {
+      allow read, create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    // Upcoming Blood Camp info (public read, Admin-only write)
+    match /upcoming_camp/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Camp Pre-Registrations (public create & count read, Admin-only update/delete)
+    match /camp_registrations/{regId} {
+      allow read, create: if true;
+      allow update, delete: if request.auth != null;
+    }
+  }
+}

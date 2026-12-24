@@ -15,7 +15,8 @@ import {
   FiGrid,
   FiList,
   FiMessageSquare,
-  FiClock
+  FiClock,
+  FiDownload
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { BLOOD_GROUPS } from "../data/bloodData";
@@ -49,6 +50,7 @@ export default function DonorDirectoryView({
   onCopyPhone,
   onShare,
   onShareList,
+  onExportCsv,
   onEdit,
   onDelete,
   onNavigateRegister,
@@ -230,6 +232,16 @@ export default function DonorDirectoryView({
         </span>
 
         <div className="results-status-actions">
+          {isAdmin && filteredDonors.length > 0 && onExportCsv && (
+            <button
+              type="button"
+              className="btn-csv-export"
+              onClick={onExportCsv}
+              title="Export filtered donor list as Excel/CSV (Admin Only)"
+            >
+              <FiDownload /> {getText(lang, "exportCsv")}
+            </button>
+          )}
           {filteredDonors.length > 0 && onShareList && (
             <button
               type="button"

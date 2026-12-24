@@ -383,14 +383,19 @@ export function EditDonorModal({
   );
 }
 
-export function AdminLoginModal({ isOpen, isMobile, onClose, onVerify }) {
-  const [pin, setPin] = useState("");
-  const [showPin, setShowPin] = useState(false);
+export function AdminLoginModal({ isOpen, isMobile, onClose, onSignIn }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     if (!isOpen) {
-      setPin("");
+      setEmail("");
+      setPassword("");
+      setShowPassword(false);
+      setIsSigningIn(false);
       setErrorMsg("");
       return;
     }
@@ -403,11 +408,21 @@ export function AdminLoginModal({ isOpen, isMobile, onClose, onVerify }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const ok = onVerify(pin.trim());
-    if (!ok) {
-      setErrorMsg("Incorrect Admin PIN. Please try again.");
+    if (!email.trim() || !password) {
+      setErrorMsg("Please enter both admin email and password.");
+      return;
+    }
+    setIsSigningIn(true);
+    setErrorMsg("");
+    try {
+      const res = await onSignIn(email.trim(), password);
+      if (!res?.ok) {
+        setErrorMsg(res?.error || "Invalid email or password. Please try again.");
+      }
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -440,35 +455,52 @@ export function AdminLoginModal({ isOpen, isMobile, onClose, onVerify }) {
         </div>
 
         <h3 id="admin-login-title" className="modal-title">
-          Admin Access
+          Admin Sign In
         </h3>
         <p className="modal-desc">
-          Enter the Admin PIN to unlock delete and remove permissions for donors and SOS alerts.
+          Sign in with your Firebase Admin email &amp; password to unlock Delete, Camp Edit, and CSV Export controls.
         </p>
 
         <form onSubmit={handleSubmit} className="modal-form">
           <div>
-            <label className="form-group-label">Admin Passcode / PIN *</label>
+            <label className="form-group-label">Admin Email *</label>
+            <input
+              type="email"
+              className="search-input-field modal-input-compact"
+              placeholder="admin@example.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errorMsg) setErrorMsg("");
+              }}
+              autoComplete="email"
+              autoFocus
+              required
+            />
+          </div>
+
+          <div>
+            <label className="form-group-label">Password *</label>
             <div className="admin-pin-input-wrap">
               <input
-                type={showPin ? "text" : "password"}
+                type={showPassword ? "text" : "password"}
                 className="search-input-field modal-input-compact"
-                placeholder="Enter Admin PIN"
-                value={pin}
+                placeholder="Enter password"
+                value={password}
                 onChange={(e) => {
-                  setPin(e.target.value);
+                  setPassword(e.target.value);
                   if (errorMsg) setErrorMsg("");
                 }}
-                autoFocus
+                autoComplete="current-password"
                 required
               />
               <button
                 type="button"
                 className="admin-pin-eye-btn"
-                onClick={() => setShowPin((s) => !s)}
-                aria-label={showPin ? "Hide PIN" : "Show PIN"}
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPin ? <FiEyeOff /> : <FiEye />}
+                {showPassword ? <FiEyeOff /> : <FiEye />}
               </button>
             </div>
             {errorMsg && <p className="modal-inline-error">{errorMsg}</p>}
@@ -478,8 +510,8 @@ export function AdminLoginModal({ isOpen, isMobile, onClose, onVerify }) {
             <button type="button" className="btn-modal-cancel" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn-modal-save">
-              Unlock Admin Mode
+            <button type="submit" className="btn-modal-save" disabled={isSigningIn}>
+              {isSigningIn ? "Signing In..." : "Sign In"}
             </button>
           </div>
         </form>

@@ -1,5 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { db } from "./firebase";
+import { db, auth } from "./firebase";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "firebase/auth";
 import {
   collection,
   addDoc,
@@ -16,7 +21,6 @@ import "./App.css";
 import {
   BLOOD_GROUPS,
   HOSPITALS_DATA,
-  ADMIN_PASSCODE,
   calculateDistance,
   getCoordsForPlace,
   computeSosExpiryIso,
@@ -134,10 +138,9 @@ function App() {
   // Delete confirmation dialog modal state
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, donor: null });
 
-  // Admin permission state (Delete is restricted to Admin only)
-  const [isAdmin, setIsAdmin] = useState(() => {
-    return sessionStorage.getItem("pbda_admin") === "true";
-  });
+  // Admin permission state (backed by Firebase Authentication)
+  const [adminUser, setAdminUser] = useState(null);
+  const isAdmin = Boolean(adminUser);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   // Edit Donor & Edit SOS modal states (available to all users)
@@ -169,6 +172,14 @@ function App() {
     document.documentElement.setAttribute("lang", lang);
     localStorage.setItem("redlink_lang", lang);
   }, [lang]);
+
+  // Listen to Firebase Auth state for Admin access
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (user) => {
+      setAdminUser(user || null);
+    });
+    return () => unsubAuth();
+  }, []);
 
   // Capture PWA beforeinstallprompt event
   useEffect(() => {
@@ -710,22 +721,96 @@ function App() {
     }
   };
 
-  // Admin login/logout handlers
-  const handleAdminVerify = (enteredPin) => {
-    if (enteredPin === ADMIN_PASSCODE) {
-      setIsAdmin(true);
-      sessionStorage.setItem("pbda_admin", "true");
+  // Admin Firebase Authentication handlers
+  const handleAdminSignIn = async (email, password) => {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      setAdminUser(cred?.user || auth.currentUser || { email });
       setIsAdminModalOpen(false);
-      showToast("success", "Admin Mode unlocked! Delete controls are now enabled.");
-      return true;
+      showToast("success", "Admin signed in! Delete, Camp Edit & CSV Export enabled.");
+      return { ok: true };
+    } catch (err) {
+      console.warn("Admin sign-in error:", err?.code, err?.message);
+      const code = err?.code || "";
+      let message = "Sign-in failed. Please check your email and password.";
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/wrong-password" ||
+        code === "auth/user-not-found"
+      ) {
+        message = "Invalid admin email or password.";
+      } else if (code === "auth/operation-not-allowed") {
+        message = "Enable Email/Password sign-in in Firebase Console → Authentication.";
+      } else if (code === "auth/too-many-requests") {
+        message = "Too many attempts. Please wait a moment and try again.";
+      }
+      return { ok: false, error: message };
     }
-    return false;
   };
 
-  const handleAdminLogout = () => {
-    setIsAdmin(false);
-    sessionStorage.removeItem("pbda_admin");
-    showToast("info", "Admin Mode locked. Only Edit is enabled.");
+  const handleAdminLogout = async () => {
+    try {
+      await signOut(auth);
+      setAdminUser(null);
+      showToast("info", "Signed out of Admin Mode.");
+    } catch (err) {
+      console.error("Admin sign-out error:", err);
+      showToast("error", "Could not sign out right now.");
+    }
+  };
+
+  // Admin-only CSV / Excel Export (UTF-8 BOM + formula-injection protection)
+  const handleExportCsv = () => {
+    if (!isAdmin) {
+      showToast("error", "Admin login required to export donor list.");
+      return;
+    }
+    if (!filteredDonors.length) {
+      showToast("error", "No donors to export.");
+      return;
+    }
+    const escapeCsv = (val) => {
+      const s = String(val ?? "");
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = [
+      "Sl No",
+      "Name",
+      "Blood Group",
+      "Location",
+      "Phone",
+      "Last Donated Date",
+      "Eligibility",
+      "Days Remaining",
+      "Registered At"
+    ];
+    const rows = filteredDonors.map((d, i) => [
+      i + 1,
+      d.name || "",
+      d.blood || "",
+      d.place || "",
+      normalizePhone10(d.phone),
+      d.lastDonatedDate || "",
+      d.eligibility && !d.eligibility.isAvailable ? "Resting" : "Available Now",
+      d.eligibility ? d.eligibility.daysRemaining : 0,
+      d.createdAt || ""
+    ]);
+    const csvContent =
+      "\uFEFF" +
+      [headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    const groupSlug = selectedBlood === "ALL" ? "all" : selectedBlood.toLowerCase();
+    link.href = url;
+    link.download = `dys-redlink-donors-${groupSlug}-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast("success", `Exported ${filteredDonors.length} donor(s) to CSV!`);
   };
 
   // Edit donor handlers (available to all users)
@@ -905,6 +990,7 @@ function App() {
             onCopyPhone={handleCopyPhone}
             onShare={handleShare}
             onShareList={handleShareDonorList}
+            onExportCsv={handleExportCsv}
             onEdit={openEditDonor}
             onDelete={requestDelete}
             onNavigateRegister={() => setActiveTab("register")}
@@ -1068,7 +1154,7 @@ function App() {
         isOpen={isAdminModalOpen}
         isMobile={isMobile}
         onClose={() => setIsAdminModalOpen(false)}
-        onVerify={handleAdminVerify}
+        onSignIn={handleAdminSignIn}
       />
 
       <DeleteModal

@@ -57,6 +57,23 @@ const mockSos = [
   }
 ];
 
+jest.mock("firebase/auth", () => ({
+  getAuth: () => ({ currentUser: null }),
+  onAuthStateChanged: (_auth, cb) => {
+    cb(null);
+    return () => {};
+  },
+  signInWithEmailAndPassword: async (_auth, email, password) => {
+    if (email === "admin@dysredlink.org" && password === "secret123") {
+      return { user: { uid: "admin-1", email } };
+    }
+    const err = new Error("Invalid credentials");
+    err.code = "auth/invalid-credential";
+    throw err;
+  },
+  signOut: async () => {}
+}));
+
 jest.mock("firebase/firestore", () => ({
   getFirestore: () => ({}),
   collection: (_, name) => ({ name }),
@@ -126,7 +143,7 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     sessionStorage.clear();
   });
 
-  test("renders PC Dashboard shell with sidebar, live SOS rail, and cards/table toggle", () => {
+  test("renders PC Dashboard shell with sidebar, live SOS rail, and cards/table toggle", async () => {
     mockViewport(false);
     const { container } = render(<App />);
 
@@ -185,17 +202,23 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Next quote/i }));
     expect(screen.getByText(/Donate blood today/i)).toBeInTheDocument();
 
-    // Non-admin user sees Edit, NOT Delete
+    // Non-admin user sees Edit, NOT Delete and NOT Export CSV
     expect(container.querySelector(".donor-card-edit-btn")).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Export CSV/i })).not.toBeInTheDocument();
 
-    // Unlock Admin Mode with PIN 300503 -> Delete buttons appear
+    // Sign in via Firebase Admin Email/Password -> Delete, Export CSV & Edit Camp appear
     fireEvent.click(screen.getByRole("button", { name: /Admin Login/i }));
-    fireEvent.change(screen.getByPlaceholderText(/Enter Admin PIN/i), {
-      target: { value: "300503" }
+    fireEvent.change(screen.getByPlaceholderText(/admin@example\.com/i), {
+      target: { value: "admin@dysredlink.org" }
     });
-    fireEvent.click(screen.getByRole("button", { name: /Unlock Admin Mode/i }));
+    fireEvent.change(screen.getByPlaceholderText(/Enter password/i), {
+      target: { value: "secret123" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Sign In$/i }));
+    expect(await screen.findByRole("button", { name: /Export CSV/i })).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Edit Camp/i })).toBeInTheDocument();
 
     // Switch to Table view on PC
     fireEvent.click(screen.getByRole("button", { name: /Table/i }));
@@ -228,7 +251,7 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Broadcast SOS/i }));
     expect(container.querySelector(".modal-dialog--sos")).toBeInTheDocument();
     expect(container.querySelector(".modal-sheet")).not.toBeInTheDocument();
-  });
+  }, 15000);
 
   test("renders Mobile App shell with bottom navigation, SOS ticker, guide hub, and bottom sheet", () => {
     mockViewport(true);

@@ -4222,7 +4222,30 @@
 .results-status-actions {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-csv-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--accent-call);
+  background: var(--accent-call-subtle);
+  border: 1px solid var(--accent-call-border);
+  transition: all var(--transition-fast);
+}
+
+.btn-csv-export:hover {
+  background: var(--accent-call);
+  color: #ffffff;
+  border-color: var(--accent-call);
 }
 
 .btn-wa-list-share {
