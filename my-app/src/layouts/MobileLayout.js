@@ -8,16 +8,22 @@ import {
   FiBookOpen,
   FiChevronRight,
   FiLock,
-  FiShield
+  FiShield,
+  FiDownload
 } from "react-icons/fi";
 import { FaHospital, FaBroadcastTower, FaWhatsapp } from "react-icons/fa";
 import dysRedlinkEmblem from "../assets/dys-redlink-emblem.png";
+import { getText } from "../data/translations";
 
 export default function MobileLayout({
   activeTab,
   setActiveTab,
   isDarkMode,
   setIsDarkMode,
+  lang = "en",
+  onToggleLang,
+  showInstallBtn = false,
+  onInstallApp,
   donorsCount,
   displaySosRequests,
   isAdmin = false,
@@ -54,6 +60,30 @@ export default function MobileLayout({
         </div>
 
         <div className="mob-header-right">
+          {onToggleLang && (
+            <button
+              type="button"
+              className="mob-lang-btn"
+              onClick={onToggleLang}
+              aria-label="Toggle Language"
+              title="Switch English / Malayalam"
+            >
+              {getText(lang, "langToggleShort")}
+            </button>
+          )}
+
+          {showInstallBtn && onInstallApp && (
+            <button
+              type="button"
+              className="mob-install-btn"
+              onClick={onInstallApp}
+              aria-label="Install App"
+              title="Install App"
+            >
+              <FiDownload />
+            </button>
+          )}
+
           <button
             type="button"
             className={`mob-admin-btn ${isAdmin ? "active" : ""}`}
@@ -154,7 +184,7 @@ export default function MobileLayout({
           onClick={() => setActiveTab("find")}
         >
           <FiSearch className="mob-nav-icon" />
-          <span>Donors</span>
+          <span>{getText(lang, "mobDonors")}</span>
         </button>
 
         <button
@@ -168,7 +198,7 @@ export default function MobileLayout({
               <span className="mob-nav-badge">{displaySosRequests.length}</span>
             )}
           </span>
-          <span>SOS</span>
+          <span>{getText(lang, "mobSos")}</span>
         </button>
 
         <button
@@ -179,7 +209,7 @@ export default function MobileLayout({
           <span className="mob-center-fab">
             <FiUserPlus />
           </span>
-          <span>Donate</span>
+          <span>{getText(lang, "mobDonate")}</span>
         </button>
 
         <button
@@ -188,7 +218,7 @@ export default function MobileLayout({
           onClick={() => setActiveTab("blood-banks")}
         >
           <FaHospital className="mob-nav-icon" />
-          <span>Banks</span>
+          <span>{getText(lang, "mobBanks")}</span>
         </button>
 
         <button
@@ -197,7 +227,7 @@ export default function MobileLayout({
           onClick={() => setActiveTab("guide")}
         >
           <FiBookOpen className="mob-nav-icon" />
-          <span>Guide</span>
+          <span>{getText(lang, "mobGuide")}</span>
         </button>
       </nav>
     </div>

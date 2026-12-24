@@ -19,9 +19,11 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { BLOOD_GROUPS } from "../data/bloodData";
+import { getText } from "../data/translations";
 import DonorCard from "./DonorCard";
 import { CampSpotlightStrip } from "./CampGalleryView";
 import QuoteSlideshow from "./QuoteSlideshow";
+import UpcomingCampBanner from "./UpcomingCampBanner";
 
 export default function DonorDirectoryView({
   isMobile,
@@ -51,7 +53,12 @@ export default function DonorDirectoryView({
   onDelete,
   onNavigateRegister,
   onOpenPhoto,
-  onOpenGallery
+  onOpenGallery,
+  lang = "en",
+  upcomingCamp,
+  campRegistrationsCount = 0,
+  onOpenCampPreRegister,
+  onOpenEditCamp
 }) {
   const hasActiveFilter =
     selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly;
@@ -68,6 +75,18 @@ export default function DonorDirectoryView({
       {/* Opening Bilingual Blood Donation Photo Banner Slideshow */}
       <QuoteSlideshow variant="overlay" intervalMs={5500} />
 
+      {/* Upcoming Blood Camp Banner & Pre-Registration */}
+      {onOpenCampPreRegister && (
+        <UpcomingCampBanner
+          camp={upcomingCamp}
+          registrationsCount={campRegistrationsCount}
+          isAdmin={isAdmin}
+          lang={lang}
+          onOpenPreRegister={onOpenCampPreRegister}
+          onOpenEditCamp={onOpenEditCamp}
+        />
+      )}
+
       {/* Search & Filter Panel */}
       <div className="filter-panel">
         <div className="search-input-row">
@@ -76,7 +95,11 @@ export default function DonorDirectoryView({
             <input
               type="text"
               className="search-input-field"
-              placeholder={isMobile ? "Search city, name or phone..." : "Search donors by city, place, name or phone..."}
+              placeholder={
+                isMobile
+                  ? getText(lang, "searchPlaceholderMobile")
+                  : getText(lang, "searchPlaceholderDesktop")
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -101,7 +124,7 @@ export default function DonorDirectoryView({
                 onClick={() => setViewMode("grid")}
                 title="Grid Cards View"
               >
-                <FiGrid /> Cards
+                <FiGrid /> {getText(lang, "cards")}
               </button>
               <button
                 type="button"
@@ -109,7 +132,7 @@ export default function DonorDirectoryView({
                 onClick={() => setViewMode("table")}
                 title="Compact Table View"
               >
-                <FiList /> Table
+                <FiList /> {getText(lang, "table")}
               </button>
             </div>
           )}
@@ -119,7 +142,7 @@ export default function DonorDirectoryView({
         <div className="blood-chips-row">
           {!isMobile && (
             <span className="chips-label">
-              <FiDroplet /> Group:
+              <FiDroplet /> {getText(lang, "groupLabel")}
             </span>
           )}
 
@@ -128,7 +151,7 @@ export default function DonorDirectoryView({
             className={`blood-chip-btn ${selectedBlood === "ALL" ? "active" : ""}`}
             onClick={() => setSelectedBlood("ALL")}
           >
-            All <span className="chip-count">{donors.length}</span>
+            {getText(lang, "all")} <span className="chip-count">{donors.length}</span>
           </button>
 
           {BLOOD_GROUPS.map((bg) => (
@@ -155,12 +178,12 @@ export default function DonorDirectoryView({
             >
               <FiCompass className={isLocating ? "pulse-heart" : ""} />
               {isLocating
-                ? "Locating..."
+                ? getText(lang, "locating")
                 : userLocation
                 ? `Near ${userLocation.name}`
                 : isMobile
-                ? "Nearest GPS"
-                : "Sort by Distance (Detect GPS)"}
+                ? getText(lang, "nearestGps")
+                : getText(lang, "sortByDistance")}
             </button>
             {setAvailableOnly && (
               <button
@@ -169,7 +192,7 @@ export default function DonorDirectoryView({
                 onClick={() => setAvailableOnly(!availableOnly)}
                 title="Show only donors eligible to donate right now"
               >
-                <FiCheckCircle /> Available Only
+                <FiCheckCircle /> {getText(lang, "availableOnly")}
               </button>
             )}
             {userLocation && !isMobile && (
@@ -199,9 +222,10 @@ export default function DonorDirectoryView({
       {/* Results Status Header */}
       <div className="results-status-bar">
         <span className="results-count-text">
-          Showing <strong>{filteredDonors.length}</strong> donor{filteredDonors.length === 1 ? "" : "s"}
+          {getText(lang, "showing")} <strong>{filteredDonors.length}</strong>{" "}
+          {filteredDonors.length === 1 ? getText(lang, "donorWord") : getText(lang, "donorsWord")}
           {selectedBlood !== "ALL" && ` • ${selectedBlood}`}
-          {availableOnly && " • Available"}
+          {availableOnly && ` • ${getText(lang, "availableOnly")}`}
           {searchQuery && ` matching "${searchQuery}"`}
         </span>
 
@@ -213,12 +237,12 @@ export default function DonorDirectoryView({
               onClick={onShareList}
               title="Share filtered donor list to WhatsApp group"
             >
-              <FaWhatsapp /> Share List
+              <FaWhatsapp /> {getText(lang, "shareList")}
             </button>
           )}
           {hasActiveFilter && (
             <button type="button" className="reset-filter-link" onClick={resetFilters}>
-              Reset
+              {getText(lang, "reset")}
             </button>
           )}
         </div>
@@ -371,6 +395,7 @@ export default function DonorDirectoryView({
               key={d.id}
               donor={d}
               isAdmin={isAdmin}
+              lang={lang}
               copiedId={copiedId}
               onCopyPhone={onCopyPhone}
               onShare={onShare}

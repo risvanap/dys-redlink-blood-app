@@ -63,9 +63,15 @@ jest.mock("firebase/firestore", () => ({
   addDoc: async () => ({ id: "new-doc" }),
   updateDoc: async () => {},
   deleteDoc: async () => {},
+  setDoc: async () => {},
   doc: (_, col, id) => ({ col, id }),
   getDocs: async (colRef) => {
-    const data = colRef.name === "donors" ? mockDonors : mockSos;
+    const data =
+      colRef.name === "donors"
+        ? mockDonors
+        : colRef.name === "urgent_requests"
+        ? mockSos
+        : [];
     return {
       forEach: (cb) =>
         data.forEach((item) =>
@@ -77,7 +83,16 @@ jest.mock("firebase/firestore", () => ({
     };
   },
   onSnapshot: (colRef, onNext) => {
-    const data = colRef.name === "donors" ? mockDonors : mockSos;
+    if (colRef.col === "upcoming_camp") {
+      onNext({ exists: () => false, data: () => null });
+      return () => {};
+    }
+    const data =
+      colRef.name === "donors"
+        ? mockDonors
+        : colRef.name === "urgent_requests"
+        ? mockSos
+        : [];
     onNext({
       forEach: (cb) =>
         data.forEach((item) =>
@@ -133,6 +148,19 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByText("Neha Nair")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Reset$/i }));
     expect(screen.getByText("Arjun Menon")).toBeInTheDocument();
+
+    // Upcoming Blood Camp Banner & Pre-Register modal
+    expect(screen.getByText(/UPCOMING BLOOD CAMP/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Pre-Register/i }));
+    expect(screen.getByText(/Camp Pre-Registration/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close camp registration modal/i));
+
+    // PWA Install App button & EN <-> Malayalam Language Toggle
+    expect(screen.getByRole("button", { name: /Install App/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Toggle Language/i }));
+    expect(screen.getByText(/രക്തദാതാക്കളെ കണ്ടെത്തുക/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Toggle Language/i }));
+    expect(screen.getByText(/Find Blood Donors/i)).toBeInTheDocument();
 
     // Quick WhatsApp List Share opens wa.me with formatted donor list
     const openSpy = jest.spyOn(window, "open").mockImplementation(() => null);

@@ -10,43 +10,25 @@ import {
   FiArrowRight,
   FiAward,
   FiLock,
-  FiUnlock
+  FiUnlock,
+  FiGlobe,
+  FiDownload
 } from "react-icons/fi";
 import { FaHospital, FaBroadcastTower, FaWhatsapp } from "react-icons/fa";
 import dysRedlinkEmblem from "../assets/dys-redlink-emblem.png";
 import { BLOOD_GROUPS, EMERGENCY_HELPLINES } from "../data/bloodData";
+import { getText } from "../data/translations";
 import { CAMP_GALLERY_ITEMS } from "../components/CampGalleryView";
 import { SosRequestCard } from "../components/SosAlertsView";
 
-const PAGE_META = {
-  find: {
-    title: "Find Blood Donors",
-    subtitle: "Search verified voluntary donors by blood group, city, or GPS distance"
-  },
-  sos: {
-    title: "Live Emergency SOS",
-    subtitle: "Critical blood requirements broadcasted live across the network"
-  },
-  register: {
-    title: "Donor Registration",
-    subtitle: "Join the DYS REDLINK (BLOOD DONATION ARMY) voluntary network and help save lives"
-  },
-  "blood-banks": {
-    title: "Blood Banks & Hospitals",
-    subtitle: "Certified 24/7 blood centres, component availability & emergency helplines"
-  },
-  compatibility: {
-    title: "Compatibility Matrix",
-    subtitle: "Interactive donor & recipient blood group matching guide"
-  },
-  guide: {
-    title: "Donor Eligibility Checklist",
-    subtitle: "Essential medical criteria and pre-donation care instructions"
-  },
-  gallery: {
-    title: "Blood Camp Gallery & Recognition",
-    subtitle: "Dhanya Yuvajana Samithy Palamadam • Voluntary Blood Donation Camp (27 Donors)"
-  }
+const PAGE_META_KEYS = {
+  find: { title: "titleFind", sub: "subFind" },
+  sos: { title: "titleSos", sub: "subSos" },
+  register: { title: "titleRegister", sub: "subRegister" },
+  "blood-banks": { title: "titleBanks", sub: "subBanks" },
+  compatibility: { title: "titleCompat", sub: "subCompat" },
+  guide: { title: "titleGuide", sub: "subGuide" },
+  gallery: { title: "titleGallery", sub: "subGallery" }
 };
 
 export default function DesktopLayout({
@@ -54,6 +36,10 @@ export default function DesktopLayout({
   setActiveTab,
   isDarkMode,
   setIsDarkMode,
+  lang = "en",
+  onToggleLang,
+  showInstallBtn = false,
+  onInstallApp,
   donorsCount,
   filteredDonorsCount,
   filteredHospitalsCount,
@@ -71,17 +57,18 @@ export default function DesktopLayout({
   onResolveSos,
   children
 }) {
-  const meta = PAGE_META[activeTab] || PAGE_META.find;
+  const metaKeys = PAGE_META_KEYS[activeTab] || PAGE_META_KEYS.find;
+  const meta = { title: getText(lang, metaKeys.title), subtitle: getText(lang, metaKeys.sub) };
   const showRightRail = activeTab !== "sos";
 
   const navItems = [
-    { id: "find", label: "Find Donors", icon: <FiSearch />, badge: filteredDonorsCount },
-    { id: "sos", label: "Live SOS Alerts", icon: <FaBroadcastTower />, badge: displaySosRequests.length, isSos: true },
-    { id: "register", label: "Register Donor", icon: <FiUserPlus /> },
-    { id: "blood-banks", label: "Blood Banks", icon: <FaHospital />, badge: filteredHospitalsCount },
-    { id: "gallery", label: "Camp Gallery", icon: <FiAward />, badge: CAMP_GALLERY_ITEMS.length },
-    { id: "compatibility", label: "Compatibility", icon: <FiDroplet /> },
-    { id: "guide", label: "Donor Checklist", icon: <FiInfo /> }
+    { id: "find", label: getText(lang, "navFind"), icon: <FiSearch />, badge: filteredDonorsCount },
+    { id: "sos", label: getText(lang, "navSos"), icon: <FaBroadcastTower />, badge: displaySosRequests.length, isSos: true },
+    { id: "register", label: getText(lang, "navRegister"), icon: <FiUserPlus /> },
+    { id: "blood-banks", label: getText(lang, "navBanks"), icon: <FaHospital />, badge: filteredHospitalsCount },
+    { id: "gallery", label: getText(lang, "navGallery"), icon: <FiAward />, badge: CAMP_GALLERY_ITEMS.length },
+    { id: "compatibility", label: getText(lang, "navCompat"), icon: <FiDroplet /> },
+    { id: "guide", label: getText(lang, "navGuide"), icon: <FiInfo /> }
   ];
 
   return (
@@ -149,6 +136,31 @@ export default function DesktopLayout({
         </div>
 
         <div className="pc-sidebar-footer">
+          {showInstallBtn && onInstallApp && (
+            <button
+              type="button"
+              className="pc-install-btn"
+              onClick={onInstallApp}
+              title="Install DYS REDLINK as an app"
+            >
+              <FiDownload />
+              <span>{getText(lang, "installApp")}</span>
+            </button>
+          )}
+
+          {onToggleLang && (
+            <button
+              type="button"
+              className="pc-lang-btn"
+              onClick={onToggleLang}
+              aria-label="Toggle Language"
+              title="Switch English / Malayalam"
+            >
+              <FiGlobe />
+              <span>{getText(lang, "langToggleLabel")}</span>
+            </button>
+          )}
+
           {isAdmin ? (
             <button
               type="button"
@@ -157,7 +169,7 @@ export default function DesktopLayout({
               title="Lock Admin Mode"
             >
               <FiUnlock />
-              <span>Admin Active (Lock)</span>
+              <span>{getText(lang, "adminActiveLock")}</span>
             </button>
           ) : (
             <button
@@ -167,7 +179,7 @@ export default function DesktopLayout({
               title="Admin Login for Delete Permission"
             >
               <FiLock />
-              <span>Admin Login</span>
+              <span>{getText(lang, "adminLogin")}</span>
             </button>
           )}
 
@@ -177,7 +189,7 @@ export default function DesktopLayout({
             onClick={() => setIsDarkMode(!isDarkMode)}
           >
             {isDarkMode ? <FiSun /> : <FiMoon />}
-            <span>{isDarkMode ? "Light Theme" : "Dark Theme"}</span>
+            <span>{isDarkMode ? getText(lang, "lightTheme") : getText(lang, "darkTheme")}</span>
           </button>
 
           <a
@@ -186,7 +198,7 @@ export default function DesktopLayout({
             rel="noreferrer"
             className="pc-dev-link"
           >
-            <FaWhatsapp /> Contact Developer
+            <FaWhatsapp /> {getText(lang, "contactDev")}
           </a>
         </div>
       </aside>
@@ -204,7 +216,7 @@ export default function DesktopLayout({
             <div className="stats-pill" title="Total registered life savers">
               <FiUsers />
               <span>
-                Active Donors: <strong>{donorsCount}</strong>
+                {getText(lang, "activeDonors")}: <strong>{donorsCount}</strong>
               </span>
             </div>
 
@@ -214,12 +226,12 @@ export default function DesktopLayout({
                 className="pc-btn-secondary"
                 onClick={() => setActiveTab("register")}
               >
-                <FiUserPlus /> Register Donor
+                <FiUserPlus /> {getText(lang, "registerDonor")}
               </button>
             )}
 
             <button type="button" className="btn-open-sos" onClick={onOpenSosModal}>
-              <FaBroadcastTower /> Broadcast SOS
+              <FaBroadcastTower /> {getText(lang, "broadcastSos")}
             </button>
           </div>
         </header>

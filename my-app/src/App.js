@@ -5,6 +5,7 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  setDoc,
   doc,
   getDocs,
   onSnapshot
@@ -42,6 +43,11 @@ import {
   AdminLoginModal
 } from "./components/Modals";
 import CampGalleryView, { GalleryLightbox } from "./components/CampGalleryView";
+import {
+  DEFAULT_UPCOMING_CAMP,
+  CampPreRegisterModal,
+  EditCampModal
+} from "./components/UpcomingCampBanner";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -50,6 +56,27 @@ function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem("blood_theme") === "dark";
   });
+
+  // Language state: 'en' | 'ml'
+  const [lang, setLang] = useState(() => {
+    return localStorage.getItem("redlink_lang") === "ml" ? "ml" : "en";
+  });
+  const toggleLang = () => setLang((prev) => (prev === "en" ? "ml" : "en"));
+
+  // PWA Install Prompt state
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isAppInstalled, setIsAppInstalled] = useState(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(display-mode: standalone)").matches;
+  });
+
+  // Upcoming Blood Camp & Pre-Registration state
+  const [upcomingCamp, setUpcomingCamp] = useState(DEFAULT_UPCOMING_CAMP);
+  const [campRegistrations, setCampRegistrations] = useState([]);
+  const [isCampPreRegOpen, setIsCampPreRegOpen] = useState(false);
+  const [isEditCampOpen, setIsEditCampOpen] = useState(false);
+  const [isSubmittingCampReg, setIsSubmittingCampReg] = useState(false);
+  const [isSavingCamp, setIsSavingCamp] = useState(false);
 
   // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
   const [activeTab, setActiveTab] = useState("find");
@@ -137,6 +164,51 @@ function App() {
     localStorage.setItem("blood_theme", isDarkMode ? "dark" : "light");
   }, [isDarkMode]);
 
+  // Apply language attribute & persist
+  useEffect(() => {
+    document.documentElement.setAttribute("lang", lang);
+    localStorage.setItem("redlink_lang", lang);
+  }, [lang]);
+
+  // Capture PWA beforeinstallprompt event
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    const onInstalled = () => {
+      setIsAppInstalled(true);
+      setDeferredPrompt(null);
+      showToast("success", "DYS REDLINK installed on your device!");
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        const choice = await deferredPrompt.userChoice;
+        if (choice?.outcome === "accepted") {
+          setIsAppInstalled(true);
+        }
+      } catch {}
+      setDeferredPrompt(null);
+      return;
+    }
+    showToast(
+      "info",
+      lang === "ml"
+        ? "ഇൻസ്റ്റാൾ ചെയ്യാൻ ബ്രൗസർ മെനുവിൽ (⋮ / Share) → 'Add to Home screen' ടാപ്പ് ചെയ്യൂ."
+        : "To install: tap browser menu (⋮ / Share) → Add to Home screen."
+    );
+  };
+
   // Toast generator helper
   const showToast = (type, message) => {
     const id = Date.now() + Math.random();
@@ -216,6 +288,113 @@ function App() {
     }, 30000);
     return () => clearInterval(timer);
   }, []);
+
+  // Real-time sync for upcoming camp config & pre-registrations (gracefully optional)
+  useEffect(() => {
+    const unsubCamp = onSnapshot(
+      doc(db, "upcoming_camp", "next"),
+      (docSnap) => {
+        if (docSnap && typeof docSnap.exists === "function" && docSnap.exists()) {
+          setUpcomingCamp({ ...DEFAULT_UPCOMING_CAMP, ...docSnap.data() });
+        }
+      },
+      () => {
+        // Keep default camp details if collection rules aren't configured yet
+      }
+    );
+    const unsubRegs = onSnapshot(
+      collection(db, "camp_registrations"),
+      (snapshot) => {
+        if (!snapshot || typeof snapshot.forEach !== "function") return;
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ ...docSnap.data(), id: docSnap.id });
+        });
+        setCampRegistrations(list);
+      },
+      () => {
+        // Silently ignore if Firestore rules haven't enabled camp_registrations yet
+      }
+    );
+    return () => {
+      unsubCamp();
+      unsubRegs();
+    };
+  }, []);
+
+  // Handle camp pre-registration
+  const handleCampPreRegister = async (form) => {
+    const cleanPhone = normalizePhone10(form.phone);
+    if (!form.name?.trim()) {
+      showToast("error", "Please enter your full name.");
+      return false;
+    }
+    if (!cleanPhone || cleanPhone.length < 10) {
+      showToast("error", "Please enter a valid 10-digit phone number.");
+      return false;
+    }
+    if (campRegistrations.some((r) => normalizePhone10(r.phone) === cleanPhone)) {
+      showToast("info", "This phone number is already pre-registered for the camp.");
+      return false;
+    }
+
+    setIsSubmittingCampReg(true);
+    const payload = {
+      name: form.name.trim(),
+      phone: cleanPhone,
+      bloodGroup: form.bloodGroup || "O+",
+      slot: form.slot || "",
+      campDate: upcomingCamp.date || "",
+      createdAt: new Date().toISOString()
+    };
+    try {
+      const ref = await addDoc(collection(db, "camp_registrations"), payload);
+      setCampRegistrations((prev) => [{ ...payload, id: ref?.id || `reg-${Date.now()}` }, ...prev]);
+      showToast("success", `Pre-registered ${payload.name} for the blood camp!`);
+      setIsCampPreRegOpen(false);
+      return true;
+    } catch (err) {
+      console.warn("Camp pre-registration error:", err);
+      const msg =
+        err?.code === "permission-denied"
+          ? "Update Firestore Rules to allow 'camp_registrations' writes."
+          : "Could not save pre-registration. Please try again.";
+      showToast("error", msg);
+      return false;
+    } finally {
+      setIsSubmittingCampReg(false);
+    }
+  };
+
+  // Admin: update upcoming camp details
+  const handleSaveCampDetails = async (campData) => {
+    if (!isAdmin) return;
+    setIsSavingCamp(true);
+    const payload = {
+      title: campData.title?.trim() || DEFAULT_UPCOMING_CAMP.title,
+      date: campData.date?.trim() || DEFAULT_UPCOMING_CAMP.date,
+      time: campData.time?.trim() || DEFAULT_UPCOMING_CAMP.time,
+      location: campData.location?.trim() || DEFAULT_UPCOMING_CAMP.location,
+      supportBy: campData.supportBy?.trim() || "",
+      updatedAt: new Date().toISOString()
+    };
+    try {
+      await setDoc(doc(db, "upcoming_camp", "next"), payload);
+      setUpcomingCamp(payload);
+      setIsEditCampOpen(false);
+      showToast("success", "Upcoming blood camp details updated!");
+    } catch (err) {
+      console.warn("Save camp error:", err);
+      setUpcomingCamp(payload);
+      setIsEditCampOpen(false);
+      showToast(
+        "info",
+        "Updated locally. Add 'upcoming_camp' rule in Firestore to sync across devices."
+      );
+    } finally {
+      setIsSavingCamp(false);
+    }
+  };
 
   // Automatically remove expired SOS records from Firestore & local list
   useEffect(() => {
@@ -731,6 +910,11 @@ function App() {
             onNavigateRegister={() => setActiveTab("register")}
             onOpenPhoto={(idx) => setLightboxIndex(idx)}
             onOpenGallery={() => setActiveTab(isMobile ? "guide" : "gallery")}
+            lang={lang}
+            upcomingCamp={upcomingCamp}
+            campRegistrationsCount={campRegistrations.length}
+            onOpenCampPreRegister={() => setIsCampPreRegOpen(true)}
+            onOpenEditCamp={() => setIsEditCampOpen(true)}
           />
         );
 
@@ -811,6 +995,10 @@ function App() {
           setActiveTab={setActiveTab}
           isDarkMode={isDarkMode}
           setIsDarkMode={setIsDarkMode}
+          lang={lang}
+          onToggleLang={toggleLang}
+          showInstallBtn={!isAppInstalled}
+          onInstallApp={handleInstallApp}
           donorsCount={donors.length}
           displaySosRequests={displaySosRequests}
           nowMs={nowMs}
@@ -827,6 +1015,10 @@ function App() {
           setActiveTab={setActiveTab}
           isDarkMode={isDarkMode}
           setIsDarkMode={setIsDarkMode}
+          lang={lang}
+          onToggleLang={toggleLang}
+          showInstallBtn={!isAppInstalled}
+          onInstallApp={handleInstallApp}
           donorsCount={donors.length}
           filteredDonorsCount={filteredDonors.length}
           filteredHospitalsCount={filteredHospitals.length}
@@ -891,6 +1083,26 @@ function App() {
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onSelectIndex={setLightboxIndex}
+      />
+
+      <CampPreRegisterModal
+        isOpen={isCampPreRegOpen}
+        isMobile={isMobile}
+        camp={upcomingCamp}
+        lang={lang}
+        isSubmitting={isSubmittingCampReg}
+        onClose={() => setIsCampPreRegOpen(false)}
+        onSubmit={handleCampPreRegister}
+      />
+
+      <EditCampModal
+        isOpen={isEditCampOpen}
+        isMobile={isMobile}
+        camp={upcomingCamp}
+        lang={lang}
+        isSaving={isSavingCamp}
+        onClose={() => setIsEditCampOpen(false)}
+        onSubmit={handleSaveCampDetails}
       />
 
       {/* Toast Notifications */}

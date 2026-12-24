@@ -12,10 +12,12 @@ import {
   FiClock
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
+import { getText } from "../data/translations";
 
 export default function DonorCard({
   donor,
   isAdmin = false,
+  lang = "en",
   copiedId,
   onCopyPhone,
   onShare,
@@ -76,14 +78,14 @@ export default function DonorCard({
                       : "Eligible to donate blood"
                   }
                 >
-                  <FiCheckCircle /> Available Now
+                  <FiCheckCircle /> {getText(lang, "availableNow")}
                 </span>
               ) : (
                 <span
                   className="eligibility-badge resting"
                   title={`Last donated: ${donor.eligibility.lastDonatedLabel}. Eligible on ${donor.eligibility.eligibleDateLabel}`}
                 >
-                  <FiClock /> Resting • {donor.eligibility.daysRemaining}d left
+                  <FiClock /> {getText(lang, "resting")} • {donor.eligibility.daysRemaining}d {getText(lang, "leftSuffix")}
                 </span>
               )}
             </div>
@@ -128,11 +130,11 @@ export default function DonorCard({
         >
           {copiedId === donor.id ? (
             <>
-              <FiCheck /> Copied
+              <FiCheck /> {getText(lang, "copied")}
             </>
           ) : (
             <>
-              <FiCopy /> Copy
+              <FiCopy /> {getText(lang, "copy")}
             </>
           )}
         </button>
@@ -141,7 +143,7 @@ export default function DonorCard({
       {/* Action Buttons: Direct Call, WhatsApp, SMS & Share */}
       <div className="donor-action-buttons">
         <a href={`tel:${donor.phone}`} className="btn-action-call" title="Call Donor Directly">
-          <FiPhone /> Call
+          <FiPhone /> {getText(lang, "call")}
         </a>
 
         <a
@@ -151,11 +153,11 @@ export default function DonorCard({
           className="btn-action-wa"
           title="Chat on WhatsApp"
         >
-          <FaWhatsapp /> WhatsApp
+          <FaWhatsapp /> {getText(lang, "whatsapp")}
         </a>
 
         <a href={smsHref} className="btn-action-sms" title="Send Instant SMS Alert">
-          <FiMessageSquare /> SMS
+          <FiMessageSquare /> {getText(lang, "sms")}
         </a>
 
         <button
