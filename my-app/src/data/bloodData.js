@@ -102,6 +102,84 @@ export const BLOOD_DONATION_QUOTES = [
 // Admin Passcode for Delete / Remove permissions (change anytime)
 export const ADMIN_PASSCODE = "300503";
 
+// Whole blood donation cooldown period (days)
+export const DONATION_COOLDOWN_DAYS = 90;
+
+export function normalizePhone10(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+export function getTodayDateString() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function getDonorEligibility(lastDonatedDate, nowMs = Date.now()) {
+  if (!lastDonatedDate || typeof lastDonatedDate !== "string") {
+    return {
+      isAvailable: true,
+      daysSince: null,
+      daysRemaining: 0,
+      eligibleDateLabel: null,
+      lastDonatedLabel: null
+    };
+  }
+
+  const parts = lastDonatedDate.split("-");
+  let donatedDate;
+  if (parts.length === 3) {
+    donatedDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  } else {
+    donatedDate = new Date(lastDonatedDate);
+  }
+  if (Number.isNaN(donatedDate.getTime())) {
+    return {
+      isAvailable: true,
+      daysSince: null,
+      daysRemaining: 0,
+      eligibleDateLabel: null,
+      lastDonatedLabel: null
+    };
+  }
+
+  const today = new Date(nowMs);
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const donatedStart = new Date(
+    donatedDate.getFullYear(),
+    donatedDate.getMonth(),
+    donatedDate.getDate()
+  );
+
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const daysSince = Math.floor((todayStart.getTime() - donatedStart.getTime()) / msPerDay);
+  const eligibleDate = new Date(donatedStart.getTime() + DONATION_COOLDOWN_DAYS * msPerDay);
+
+  const formatShort = (d) =>
+    d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+  if (daysSince >= DONATION_COOLDOWN_DAYS) {
+    return {
+      isAvailable: true,
+      daysSince,
+      daysRemaining: 0,
+      eligibleDateLabel: formatShort(eligibleDate),
+      lastDonatedLabel: formatShort(donatedStart)
+    };
+  }
+
+  return {
+    isAvailable: false,
+    daysSince: Math.max(0, daysSince),
+    daysRemaining: Math.max(1, DONATION_COOLDOWN_DAYS - Math.max(0, daysSince)),
+    eligibleDateLabel: formatShort(eligibleDate),
+    lastDonatedLabel: formatShort(donatedStart)
+  };
+}
+
 // Blood Compatibility Reference Table
 export const COMPATIBILITY_DATA = [
   { group: "O-", canGive: "Everyone (Universal Donor)", canReceive: "O-", highlight: "universal-donor" },

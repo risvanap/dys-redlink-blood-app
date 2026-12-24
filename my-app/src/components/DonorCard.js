@@ -8,7 +8,8 @@ import {
   FiCheck,
   FiCheckCircle,
   FiMessageSquare,
-  FiCompass
+  FiCompass,
+  FiClock
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -61,6 +62,30 @@ export default function DonorCard({
               <span className="distance-badge" title="Calculated distance from your location">
                 <FiCompass /> ~{donor.distance} km away
               </span>
+            </div>
+          )}
+
+          {donor.eligibility && (
+            <div className="eligibility-badge-row">
+              {donor.eligibility.isAvailable ? (
+                <span
+                  className="eligibility-badge available"
+                  title={
+                    donor.eligibility.lastDonatedLabel
+                      ? `Last donated on ${donor.eligibility.lastDonatedLabel}`
+                      : "Eligible to donate blood"
+                  }
+                >
+                  <FiCheckCircle /> Available Now
+                </span>
+              ) : (
+                <span
+                  className="eligibility-badge resting"
+                  title={`Last donated: ${donor.eligibility.lastDonatedLabel}. Eligible on ${donor.eligibility.eligibleDateLabel}`}
+                >
+                  <FiClock /> Resting • {donor.eligibility.daysRemaining}d left
+                </span>
+              )}
             </div>
           )}
         </div>

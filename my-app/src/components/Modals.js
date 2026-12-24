@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FiAlertCircle, FiEdit2, FiEye, FiEyeOff, FiShield, FiX } from "react-icons/fi";
 import { FaBroadcastTower } from "react-icons/fa";
-import { BLOOD_GROUPS, POPULAR_LOCATIONS, SOS_URGENCY_OPTIONS } from "../data/bloodData";
+import { BLOOD_GROUPS, POPULAR_LOCATIONS, SOS_URGENCY_OPTIONS, getTodayDateString } from "../data/bloodData";
 
 export function SosModal({
   isOpen,
@@ -352,6 +352,21 @@ export function EditDonorModal({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div>
+            <label className="form-group-label">
+              Last Donated Date <span className="optional-label">(Optional)</span>
+            </label>
+            <input
+              type="date"
+              max={getTodayDateString()}
+              className="search-input-field modal-input-compact"
+              value={donorForm.lastDonatedDate || ""}
+              onChange={(e) =>
+                setDonorForm({ ...donorForm, lastDonatedDate: e.target.value })
+              }
+            />
           </div>
 
           <div className="modal-actions" style={{ marginTop: "6px" }}>

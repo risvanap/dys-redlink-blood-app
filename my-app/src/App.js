@@ -19,7 +19,9 @@ import {
   calculateDistance,
   getCoordsForPlace,
   computeSosExpiryIso,
-  isSosExpired
+  isSosExpired,
+  normalizePhone10,
+  getDonorEligibility
 } from "./data/bloodData";
 import { useViewport } from "./hooks/useViewport";
 import DesktopLayout from "./layouts/DesktopLayout";
@@ -62,6 +64,7 @@ function App() {
   // Search & filter state
   const [selectedBlood, setSelectedBlood] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
 
   // Hospital and blood bank filter state
   const [selectedDistrict, setSelectedDistrict] = useState("All Districts");
@@ -94,6 +97,7 @@ function App() {
   const [phone, setPhone] = useState("");
   const [blood, setBlood] = useState("");
   const [place, setPlace] = useState("");
+  const [lastDonatedDate, setLastDonatedDate] = useState("");
   const [consent, setConsent] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -115,7 +119,8 @@ function App() {
     name: "",
     phone: "",
     blood: "O+",
-    place: ""
+    place: "",
+    lastDonatedDate: ""
   });
   const [isSavingDonor, setIsSavingDonor] = useState(false);
   const [editingSos, setEditingSos] = useState(null);
@@ -424,8 +429,13 @@ function App() {
           );
         }
       }
-      return { ...d, distance };
+      const eligibility = getDonorEligibility(d.lastDonatedDate, nowMs);
+      return { ...d, distance, eligibility };
     });
+
+    if (availableOnly) {
+      result = result.filter((d) => d.eligibility.isAvailable);
+    }
 
     if (sortBy === "nearest") {
       result.sort((a, b) => {
@@ -441,7 +451,7 @@ function App() {
     }
 
     return result;
-  }, [donors, selectedBlood, searchQuery, userLocation, sortBy]);
+  }, [donors, selectedBlood, searchQuery, userLocation, sortBy, availableOnly, nowMs]);
 
   // Filter hospitals and certified blood banks
   const filteredHospitals = useMemo(() => {
@@ -468,9 +478,17 @@ function App() {
       showToast("error", "Please enter the donor's full name.");
       return;
     }
-    const cleanPhone = phone.replace(/\D/g, "");
+    const cleanPhone = normalizePhone10(phone);
     if (!cleanPhone || cleanPhone.length < 10) {
       showToast("error", "Please enter a valid 10-digit phone number.");
+      return;
+    }
+    const duplicate = donors.find((d) => normalizePhone10(d.phone) === cleanPhone);
+    if (duplicate) {
+      showToast(
+        "error",
+        `Phone ${cleanPhone} is already registered for ${duplicate.name} (${duplicate.blood}).`
+      );
       return;
     }
     if (!blood) {
@@ -493,6 +511,7 @@ function App() {
         phone: cleanPhone,
         blood: blood.trim(),
         place: place.trim(),
+        lastDonatedDate: lastDonatedDate || "",
         createdAt: new Date().toISOString()
       });
 
@@ -501,6 +520,7 @@ function App() {
       setPhone("");
       setBlood("");
       setPlace("");
+      setLastDonatedDate("");
       setActiveTab("find");
       setSelectedBlood(blood.trim());
     } catch (error) {
@@ -536,20 +556,31 @@ function App() {
       name: donor.name || "",
       phone: donor.phone || "",
       blood: donor.blood || "O+",
-      place: donor.place || ""
+      place: donor.place || "",
+      lastDonatedDate: donor.lastDonatedDate || ""
     });
   };
 
   const handleSaveDonorEdit = async (e) => {
     e?.preventDefault();
     if (!editingDonorId) return;
-    const cleanPhone = editDonorForm.phone.replace(/\D/g, "");
+    const cleanPhone = normalizePhone10(editDonorForm.phone);
     if (!editDonorForm.name.trim()) {
       showToast("error", "Please enter donor's full name.");
       return;
     }
     if (!cleanPhone || cleanPhone.length < 10) {
       showToast("error", "Please enter a valid 10-digit phone number.");
+      return;
+    }
+    const duplicate = donors.find(
+      (d) => d.id !== editingDonorId && normalizePhone10(d.phone) === cleanPhone
+    );
+    if (duplicate) {
+      showToast(
+        "error",
+        `Phone ${cleanPhone} is already registered for ${duplicate.name} (${duplicate.blood}).`
+      );
       return;
     }
     if (!editDonorForm.place.trim()) {
@@ -563,6 +594,7 @@ function App() {
       phone: cleanPhone,
       blood: editDonorForm.blood,
       place: editDonorForm.place.trim(),
+      lastDonatedDate: editDonorForm.lastDonatedDate || "",
       updatedAt: new Date().toISOString()
     };
     try {
@@ -627,6 +659,36 @@ function App() {
     }
   };
 
+  // Share filtered donor list straight to WhatsApp group
+  const handleShareDonorList = () => {
+    if (!filteredDonors.length) {
+      showToast("error", "No matching donors to share.");
+      return;
+    }
+    const ordered = [...filteredDonors].sort((a, b) => {
+      const aAvail = a.eligibility?.isAvailable !== false;
+      const bAvail = b.eligibility?.isAvailable !== false;
+      return Number(bAvail) - Number(aAvail);
+    });
+    const maxItems = 25;
+    const shown = ordered.slice(0, maxItems);
+    const groupLabel = selectedBlood === "ALL" ? "All Blood Groups" : `${selectedBlood} Blood Donors`;
+    const locLabel = searchQuery.trim() ? ` (${searchQuery.trim()})` : "";
+    const statusLabel = availableOnly ? " • Available Now" : "";
+    const lines = shown.map((d, i) => {
+      const restingNote =
+        d.eligibility && !d.eligibility.isAvailable
+          ? ` [Resting - ${d.eligibility.daysRemaining}d left]`
+          : "";
+      return `${i + 1}. ${d.name} (${d.blood}) — ${d.place} | +91 ${normalizePhone10(d.phone)}${restingNote}`;
+    });
+    const moreNote =
+      ordered.length > maxItems ? `\n...and ${ordered.length - maxItems} more donors.` : "";
+    const message = `🩸 *DYS REDLINK • BLOOD DONATION ARMY*\n📋 *${groupLabel}${locLabel}${statusLabel}*\nTotal: ${ordered.length} donor(s)\n\n${lines.join("\n")}${moreNote}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    showToast("info", `Sharing ${shown.length} donor(s) to WhatsApp!`);
+  };
+
   // Quick-select blood group from PC sidebar inventory
   const handleQuickSelectBlood = (bg) => {
     setSelectedBlood((prev) => (activeTab === "find" && prev === bg ? "ALL" : bg));
@@ -650,6 +712,8 @@ function App() {
             bloodCounts={bloodCounts}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            availableOnly={availableOnly}
+            setAvailableOnly={setAvailableOnly}
             userLocation={userLocation}
             isLocating={isLocating}
             detectLocation={detectLocation}
@@ -661,6 +725,7 @@ function App() {
             copiedId={copiedId}
             onCopyPhone={handleCopyPhone}
             onShare={handleShare}
+            onShareList={handleShareDonorList}
             onEdit={openEditDonor}
             onDelete={requestDelete}
             onNavigateRegister={() => setActiveTab("register")}
@@ -695,6 +760,8 @@ function App() {
             setBlood={setBlood}
             place={place}
             setPlace={setPlace}
+            lastDonatedDate={lastDonatedDate}
+            setLastDonatedDate={setLastDonatedDate}
             consent={consent}
             setConsent={setConsent}
             isSubmitting={isSubmitting}

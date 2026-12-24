@@ -14,7 +14,8 @@ import {
   FiCompass,
   FiGrid,
   FiList,
-  FiMessageSquare
+  FiMessageSquare,
+  FiClock
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { BLOOD_GROUPS } from "../data/bloodData";
@@ -32,6 +33,8 @@ export default function DonorDirectoryView({
   bloodCounts,
   searchQuery,
   setSearchQuery,
+  availableOnly = false,
+  setAvailableOnly,
   userLocation,
   isLocating,
   detectLocation,
@@ -43,18 +46,21 @@ export default function DonorDirectoryView({
   copiedId,
   onCopyPhone,
   onShare,
+  onShareList,
   onEdit,
   onDelete,
   onNavigateRegister,
   onOpenPhoto,
   onOpenGallery
 }) {
-  const hasActiveFilter = selectedBlood !== "ALL" || searchQuery || sortBy !== "default";
+  const hasActiveFilter =
+    selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly;
 
   const resetFilters = () => {
     setSelectedBlood("ALL");
     setSearchQuery("");
     setSortBy("default");
+    setAvailableOnly?.(false);
   };
 
   return (
@@ -156,6 +162,16 @@ export default function DonorDirectoryView({
                 ? "Nearest GPS"
                 : "Sort by Distance (Detect GPS)"}
             </button>
+            {setAvailableOnly && (
+              <button
+                type="button"
+                className={`btn-available-toggle ${availableOnly ? "active" : ""}`}
+                onClick={() => setAvailableOnly(!availableOnly)}
+                title="Show only donors eligible to donate right now"
+              >
+                <FiCheckCircle /> Available Only
+              </button>
+            )}
             {userLocation && !isMobile && (
               <span className="user-loc-text">
                 <FiCheckCircle style={{ color: "var(--accent-success)" }} /> Nearest sorted
@@ -185,14 +201,27 @@ export default function DonorDirectoryView({
         <span className="results-count-text">
           Showing <strong>{filteredDonors.length}</strong> donor{filteredDonors.length === 1 ? "" : "s"}
           {selectedBlood !== "ALL" && ` • ${selectedBlood}`}
+          {availableOnly && " • Available"}
           {searchQuery && ` matching "${searchQuery}"`}
         </span>
 
-        {hasActiveFilter && (
-          <button type="button" className="reset-filter-link" onClick={resetFilters}>
-            Reset
-          </button>
-        )}
+        <div className="results-status-actions">
+          {filteredDonors.length > 0 && onShareList && (
+            <button
+              type="button"
+              className="btn-wa-list-share"
+              onClick={onShareList}
+              title="Share filtered donor list to WhatsApp group"
+            >
+              <FaWhatsapp /> Share List
+            </button>
+          )}
+          {hasActiveFilter && (
+            <button type="button" className="reset-filter-link" onClick={resetFilters}>
+              Reset
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Loading Indicator */}
@@ -228,6 +257,18 @@ export default function DonorDirectoryView({
                       <div className="table-donor-name">
                         <span>{d.name}</span>
                         <FiCheckCircle className="verified-icon" title="Voluntary Donor" />
+                        {d.eligibility && !d.eligibility.isAvailable ? (
+                          <span
+                            className="eligibility-badge resting eligibility-badge--compact"
+                            title={`Eligible on ${d.eligibility.eligibleDateLabel}`}
+                          >
+                            <FiClock /> Resting ({d.eligibility.daysRemaining}d)
+                          </span>
+                        ) : (
+                          <span className="eligibility-badge available eligibility-badge--compact">
+                            Available
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td>

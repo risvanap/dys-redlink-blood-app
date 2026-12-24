@@ -4157,3 +4157,105 @@
     width: 100%;
   }
 }
+
+/* --- 90-Day Eligibility Badges, Available Filter & WhatsApp List Share --- */
+.eligibility-badge-row {
+  margin-top: 6px;
+}
+
+.eligibility-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.eligibility-badge.available {
+  color: var(--accent-success);
+  background: var(--accent-success-subtle);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.eligibility-badge.resting {
+  color: var(--accent-sms);
+  background: var(--accent-sms-subtle);
+  border: 1px solid var(--accent-sms-border);
+}
+
+.eligibility-badge--compact {
+  margin-left: 4px;
+  font-size: 0.68rem;
+  padding: 2px 7px;
+}
+
+.btn-available-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text-secondary);
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  transition: all var(--transition-fast);
+}
+
+.btn-available-toggle:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--accent-success);
+}
+
+.btn-available-toggle.active {
+  color: var(--accent-success);
+  background: var(--accent-success-subtle);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.results-status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-wa-list-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--accent-wa);
+  background: var(--accent-wa-subtle);
+  border: 1px solid var(--accent-wa-border);
+  transition: all var(--transition-fast);
+}
+
+.btn-wa-list-share:hover {
+  background: var(--accent-wa);
+  color: #ffffff;
+  border-color: var(--accent-wa);
+}
+
+.optional-label {
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.field-hint-text {
+  margin-top: 5px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}

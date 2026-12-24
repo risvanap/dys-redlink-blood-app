@@ -1,5 +1,5 @@
-import { FiUserPlus, FiUsers, FiPhone, FiMapPin, FiShield, FiCheckCircle } from "react-icons/fi";
-import { BLOOD_GROUPS, POPULAR_LOCATIONS } from "../data/bloodData";
+import { FiUserPlus, FiUsers, FiPhone, FiMapPin, FiShield, FiCheckCircle, FiCalendar } from "react-icons/fi";
+import { BLOOD_GROUPS, POPULAR_LOCATIONS, getTodayDateString } from "../data/bloodData";
 
 export default function RegisterDonorView({
   isMobile,
@@ -11,6 +11,8 @@ export default function RegisterDonorView({
   setBlood,
   place,
   setPlace,
+  lastDonatedDate,
+  setLastDonatedDate,
   consent,
   setConsent,
   isSubmitting,
@@ -118,6 +120,25 @@ export default function RegisterDonorView({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Optional Last Donated Date (90-day eligibility tracking) */}
+        <div className="input-field-wrap">
+          <label className="form-group-label">
+            Last Donated Date <span className="optional-label">(Optional)</span>
+          </label>
+          <div className="input-with-icon">
+            <FiCalendar className="field-icon" />
+            <input
+              type="date"
+              max={getTodayDateString()}
+              value={lastDonatedDate}
+              onChange={(e) => setLastDonatedDate(e.target.value)}
+            />
+          </div>
+          <p className="field-hint-text">
+            If donated within the last 90 days, your card will automatically show &ldquo;Resting&rdquo; until eligible again.
+          </p>
         </div>
 
         {/* Consent Checkbox */}

@@ -2,6 +2,14 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import App from "./App";
 
+const recentDonationIso = (() => {
+  const d = new Date(Date.now() - 20 * 24 * 60 * 60 * 1000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+})();
+
 const mockDonors = [
   {
     id: "d1",
@@ -9,6 +17,7 @@ const mockDonors = [
     blood: "O+",
     place: "Kozhikode",
     phone: "9876543210",
+    lastDonatedDate: recentDonationIso,
     createdAt: "2026-01-01T00:00:00.000Z"
   },
   {
@@ -114,6 +123,28 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByText("ICU Emergency")).toBeInTheDocument();
     expect(screen.queryByText("Expired Old Case")).not.toBeInTheDocument();
 
+    // 90-day Eligibility badges (Arjun donated 20 days ago -> Resting; Neha -> Available Now)
+    expect(screen.getByText(/Resting • 70d left/i)).toBeInTheDocument();
+    expect(screen.getByText(/Available Now/i)).toBeInTheDocument();
+
+    // Available Only toggle filters out resting donors
+    fireEvent.click(screen.getByRole("button", { name: /Available Only/i }));
+    expect(screen.queryByText("Arjun Menon")).not.toBeInTheDocument();
+    expect(screen.getByText("Neha Nair")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Reset$/i }));
+    expect(screen.getByText("Arjun Menon")).toBeInTheDocument();
+
+    // Quick WhatsApp List Share opens wa.me with formatted donor list
+    const openSpy = jest.spyOn(window, "open").mockImplementation(() => null);
+    fireEvent.click(screen.getByRole("button", { name: /Share List/i }));
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    const sharedUrl = decodeURIComponent(openSpy.mock.calls[0][0]);
+    expect(sharedUrl).toContain("https://wa.me/?text=");
+    expect(sharedUrl).toContain("DYS REDLINK");
+    expect(sharedUrl).toContain("Neha Nair");
+    expect(sharedUrl).toContain("Resting");
+    openSpy.mockRestore();
+
     // Bilingual blood donation photo banner (English & Malayalam, overlay variant)
     expect(container.querySelector(".dys-quote-card")).toBeInTheDocument();
     expect(container.querySelector(".dys-stage.dys-overlay")).toBeInTheDocument();
@@ -151,9 +182,19 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByLabelText(/Close image preview/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close image preview/i));
 
-    // Navigate to Register Donor -> shows live preview panel on PC
+    // Navigate to Register Donor -> shows live preview panel on PC & blocks duplicate phone
     fireEvent.click(screen.getAllByRole("button", { name: /^Register Donor$/i })[0]);
     expect(container.querySelector(".register-preview-panel")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Rahul Sharma/i), {
+      target: { value: "Duplicate User" }
+    });
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. 9876543210/i), {
+      target: { value: "9876543210" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Complete Registration/i }));
+    expect(
+      screen.getByText(/is already registered for Arjun Menon \(O\+\)/i)
+    ).toBeInTheDocument();
 
     // Open SOS modal -> centered dialog (not mobile bottom sheet)
     fireEvent.click(screen.getByRole("button", { name: /Broadcast SOS/i }));
