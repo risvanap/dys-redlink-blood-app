@@ -229,10 +229,11 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.queryByLabelText(/Thank You card for Neha Nair/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Thank You card for Today Donor/i)).toBeInTheDocument();
 
-    // Clicking Thank You Donor Card button for today's donor opens modal with canvas preview
+    // Clicking Thank You Donor Card button for today's donor opens modal with canvas preview & photo upload
     fireEvent.click(screen.getByLabelText(/Thank You card for Today Donor/i));
     expect(screen.getByText(/Thank You Donor Card/i)).toBeInTheDocument();
     expect(container.querySelector(".thankyou-canvas")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Add Donor Photo/i })).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close thank you card modal/i));
 
     // Sign in via Firebase Admin Email/Password -> Delete, Export CSV, Unavailable Toggle & Edit Camp appear

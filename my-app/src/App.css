@@ -4718,6 +4718,56 @@
   display: block;
 }
 
+.thankyou-photo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.thankyou-photo-input {
+  display: none;
+}
+
+.btn-thankyou-photo,
+.btn-thankyou-photo-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-thankyou-photo {
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-subtle-border);
+  color: var(--primary);
+}
+
+.btn-thankyou-photo:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-thankyou-photo-remove {
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+}
+
+.btn-thankyou-photo-remove:hover {
+  border-color: var(--accent-danger);
+  color: var(--accent-danger);
+}
+
 .btn-thankyou-wa {
   flex: 1;
   padding: 12px;
