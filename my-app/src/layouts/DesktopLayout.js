@@ -56,6 +56,7 @@ export default function DesktopLayout({
   onEditSos,
   onResolveSos,
   onFindCompatible,
+  onOpenSosPoster,
   children
 }) {
   const metaKeys = PAGE_META_KEYS[activeTab] || PAGE_META_KEYS.find;
@@ -296,6 +297,7 @@ export default function DesktopLayout({
                         onEditSos={onEditSos}
                         onResolveSos={onResolveSos}
                         onFindCompatible={onFindCompatible}
+                        onOpenPoster={onOpenSosPoster}
                         compact={true}
                       />
                     ))

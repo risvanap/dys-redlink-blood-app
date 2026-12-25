@@ -267,6 +267,12 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.getByText(/Compatible with O-/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Clear$/i }));
 
+    // SOS card Poster button opens Emergency SOS Poster modal
+    fireEvent.click(screen.getByLabelText(/Create SOS poster for ICU Emergency/i));
+    expect(screen.getByText(/Emergency SOS Poster/i)).toBeInTheDocument();
+    expect(container.querySelector(".thankyou-canvas")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close SOS poster modal/i));
+
     // Switch to Table view on PC
     fireEvent.click(screen.getByRole("button", { name: /Table/i }));
     expect(container.querySelector(".donor-data-table")).toBeInTheDocument();

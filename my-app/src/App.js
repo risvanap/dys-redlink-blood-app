@@ -56,6 +56,7 @@ import {
   CampRegistrationsModal
 } from "./components/UpcomingCampBanner";
 import ThankYouCardModal from "./components/ThankYouCardModal";
+import SosPosterModal from "./components/SosPosterModal";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -90,8 +91,9 @@ function App() {
   // Compatible blood group filter triggered from SOS card
   const [compatibleForGroup, setCompatibleForGroup] = useState(null);
 
-  // Shareable Thank You Donor Card modal
+  // Shareable Thank You Donor Card & SOS Poster modals
   const [thankYouDonor, setThankYouDonor] = useState(null);
+  const [sosPosterReq, setSosPosterReq] = useState(null);
 
   // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
   const [activeTab, setActiveTab] = useState("find");
@@ -1136,6 +1138,7 @@ function App() {
             onEditSos={openEditSosModal}
             onResolveSos={handleResolveSos}
             onFindCompatible={handleFindCompatibleFromSos}
+            onOpenPoster={(req) => setSosPosterReq(req)}
           />
         );
 
@@ -1244,6 +1247,7 @@ function App() {
           onEditSos={openEditSosModal}
           onResolveSos={handleResolveSos}
           onFindCompatible={handleFindCompatibleFromSos}
+          onOpenSosPoster={(req) => setSosPosterReq(req)}
         >
           {renderActiveView()}
         </DesktopLayout>
@@ -1333,6 +1337,14 @@ function App() {
         donor={thankYouDonor}
         lang={lang}
         onClose={() => setThankYouDonor(null)}
+      />
+
+      <SosPosterModal
+        isOpen={Boolean(sosPosterReq)}
+        isMobile={isMobile}
+        req={sosPosterReq}
+        lang={lang}
+        onClose={() => setSosPosterReq(null)}
       />
 
       {/* Toast Notifications */}

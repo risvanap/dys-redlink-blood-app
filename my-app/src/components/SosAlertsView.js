@@ -9,7 +9,8 @@ import {
   FiDroplet,
   FiEdit2,
   FiTrash2,
-  FiSearch
+  FiSearch,
+  FiImage
 } from "react-icons/fi";
 import { FaBroadcastTower, FaHospital, FaWhatsapp } from "react-icons/fa";
 import {
@@ -28,6 +29,7 @@ export function SosRequestCard({
   onEditSos,
   onResolveSos,
   onFindCompatible,
+  onOpenPoster,
   compact = false
 }) {
   const isCritical = (req.urgency || "").toLowerCase().includes("critical");
@@ -122,6 +124,17 @@ export function SosRequestCard({
         >
           <FaWhatsapp /> {compact ? getText(lang, "sosShare") : getText(lang, "whatsapp")}
         </a>
+        {onOpenPoster && (
+          <button
+            type="button"
+            className="btn-sos-poster"
+            onClick={() => onOpenPoster(req)}
+            title="Create SOS WhatsApp Status Poster"
+            aria-label={`Create SOS poster for ${req.patientName}`}
+          >
+            <FiImage /> {!compact && getText(lang, "sosPosterBtn")}
+          </button>
+        )}
         {!compact && (
           <button
             type="button"
@@ -147,7 +160,8 @@ export default function SosAlertsView({
   onShareSos,
   onEditSos,
   onResolveSos,
-  onFindCompatible
+  onFindCompatible,
+  onOpenPoster
 }) {
   const [filterBlood, setFilterBlood] = useState("ALL");
 
@@ -212,6 +226,7 @@ export default function SosAlertsView({
             onEditSos={onEditSos}
             onResolveSos={onResolveSos}
             onFindCompatible={onFindCompatible}
+            onOpenPoster={onOpenPoster}
           />
         ))}
         {filteredSos.length === 0 && (
