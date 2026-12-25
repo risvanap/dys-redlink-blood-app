@@ -27,7 +27,8 @@ import {
   isSosExpired,
   normalizePhone10,
   getDonorEligibility,
-  getCompatibleDonors
+  getCompatibleDonors,
+  isDonatedToday
 } from "./data/bloodData";
 import { useViewport } from "./hooks/useViewport";
 import DesktopLayout from "./layouts/DesktopLayout";
@@ -766,17 +767,21 @@ function App() {
     }
 
     setIsSubmitting(true);
+    const newDonorPayload = {
+      name: name.trim(),
+      phone: cleanPhone,
+      blood: blood.trim(),
+      place: place.trim(),
+      lastDonatedDate: lastDonatedDate || "",
+      createdAt: new Date().toISOString()
+    };
     try {
-      await addDoc(collection(db, "donors"), {
-        name: name.trim(),
-        phone: cleanPhone,
-        blood: blood.trim(),
-        place: place.trim(),
-        lastDonatedDate: lastDonatedDate || "",
-        createdAt: new Date().toISOString()
-      });
+      const ref = await addDoc(collection(db, "donors"), newDonorPayload);
 
       showToast("success", `Thank you! ${name.trim()} is now registered as a ${blood} donor.`);
+      if (isDonatedToday(newDonorPayload.lastDonatedDate)) {
+        setThankYouDonor({ id: ref?.id || "new", ...newDonorPayload });
+      }
       setName("");
       setPhone("");
       setBlood("");
@@ -932,9 +937,19 @@ function App() {
       lastDonatedDate: editDonorForm.lastDonatedDate || "",
       updatedAt: new Date().toISOString()
     };
+    const previousDonor = donors.find((d) => d.id === editingDonorId);
+    const markedDonatedToday =
+      isDonatedToday(updatedFields.lastDonatedDate) &&
+      !isDonatedToday(previousDonor?.lastDonatedDate);
     try {
       await updateDoc(doc(db, "donors", editingDonorId), updatedFields);
       showToast("success", `Updated details for ${updatedFields.name}.`);
+      setDonors((prev) =>
+        prev.map((d) => (d.id === editingDonorId ? { ...d, ...updatedFields } : d))
+      );
+      if (markedDonatedToday) {
+        setThankYouDonor({ id: editingDonorId, ...previousDonor, ...updatedFields });
+      }
       setEditingDonorId(null);
     } catch (err) {
       console.error("Error updating donor:", err);

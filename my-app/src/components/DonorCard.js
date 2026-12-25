@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { getText } from "../data/translations";
+import { isDonatedToday } from "../data/bloodData";
 
 export default function DonorCard({
   donor,
@@ -102,12 +103,12 @@ export default function DonorCard({
         </div>
 
         <div className="card-top-actions">
-          {onOpenThankYou && (
+          {onOpenThankYou && isDonatedToday(donor.lastDonatedDate) && (
             <button
               type="button"
               className="donor-card-award-btn"
               onClick={() => onOpenThankYou(donor)}
-              title="Thank You Donor Card"
+              title="Thank You Donor Card (Donated Today)"
               aria-label={`Thank You card for ${donor.name}`}
             >
               <FiAward />

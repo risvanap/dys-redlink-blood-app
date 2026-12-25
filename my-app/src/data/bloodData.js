@@ -132,6 +132,24 @@ export function getTodayDateString() {
   return `${y}-${m}-${day}`;
 }
 
+export function isDonatedToday(lastDonatedDate, nowMs = Date.now()) {
+  if (!lastDonatedDate || typeof lastDonatedDate !== "string") return false;
+  const parts = lastDonatedDate.split("-");
+  let donatedDate;
+  if (parts.length === 3) {
+    donatedDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  } else {
+    donatedDate = new Date(lastDonatedDate);
+  }
+  if (Number.isNaN(donatedDate.getTime())) return false;
+  const today = new Date(nowMs);
+  return (
+    donatedDate.getFullYear() === today.getFullYear() &&
+    donatedDate.getMonth() === today.getMonth() &&
+    donatedDate.getDate() === today.getDate()
+  );
+}
+
 export function getDonorEligibility(lastDonatedDate, nowMs = Date.now()) {
   if (!lastDonatedDate || typeof lastDonatedDate !== "string") {
     return {

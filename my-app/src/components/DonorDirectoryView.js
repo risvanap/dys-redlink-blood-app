@@ -22,7 +22,7 @@ import {
   FiUserCheck
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { BLOOD_GROUPS, getCompatibleDonors } from "../data/bloodData";
+import { BLOOD_GROUPS, getCompatibleDonors, isDonatedToday } from "../data/bloodData";
 import { getText } from "../data/translations";
 import DonorCard from "./DonorCard";
 import { CampSpotlightStrip } from "./CampGalleryView";
@@ -407,12 +407,13 @@ export default function DonorDirectoryView({
                         >
                           <FiShare2 />
                         </button>
-                        {onOpenThankYou && (
+                        {onOpenThankYou && isDonatedToday(d.lastDonatedDate) && (
                           <button
                             type="button"
                             className="table-btn table-btn--award"
                             onClick={() => onOpenThankYou(d)}
-                            title="Thank You Donor Card"
+                            title="Thank You Donor Card (Donated Today)"
+                            aria-label={`Thank You card for ${d.name}`}
                           >
                             <FiAward />
                           </button>

@@ -10,6 +10,14 @@ const recentDonationIso = (() => {
   return `${y}-${m}-${day}`;
 })();
 
+const todayIso = (() => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+})();
+
 const mockDonors = [
   {
     id: "d1",
@@ -27,6 +35,15 @@ const mockDonors = [
     place: "Kochi",
     phone: "9123456780",
     createdAt: "2026-01-02T00:00:00.000Z"
+  },
+  {
+    id: "d3",
+    name: "Today Donor",
+    blood: "B+",
+    place: "Palamadam",
+    phone: "9998887776",
+    lastDonatedDate: todayIso,
+    createdAt: "2026-01-03T00:00:00.000Z"
   }
 ];
 
@@ -202,14 +219,18 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Next quote/i }));
     expect(screen.getByText(/Donate blood today/i)).toBeInTheDocument();
 
-    // Non-admin user sees Edit & Thank You, NOT Delete and NOT Export CSV
+    // Non-admin user sees Edit, NOT Delete and NOT Export CSV
     expect(container.querySelector(".donor-card-edit-btn")).toBeInTheDocument();
-    expect(container.querySelector(".donor-card-award-btn")).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Export CSV/i })).not.toBeInTheDocument();
 
-    // Thank You Donor Card modal opens with canvas preview
-    fireEvent.click(screen.getByLabelText(/Thank You card for Arjun Menon/i));
+    // Thank You Donor Card button ONLY appears for same-day donors
+    expect(screen.queryByLabelText(/Thank You card for Arjun Menon/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Thank You card for Neha Nair/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Thank You card for Today Donor/i)).toBeInTheDocument();
+
+    // Clicking Thank You Donor Card button for today's donor opens modal with canvas preview
+    fireEvent.click(screen.getByLabelText(/Thank You card for Today Donor/i));
     expect(screen.getByText(/Thank You Donor Card/i)).toBeInTheDocument();
     expect(container.querySelector(".thankyou-canvas")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close thank you card modal/i));
