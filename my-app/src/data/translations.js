@@ -202,7 +202,12 @@ export const TRANSLATIONS = {
     campQrBtn: "Camp QR",
     qrPosterTitle: "Camp Registration QR Poster",
     qrPosterDesc: "Print for camps & notice boards. Scanning opens the Register Donor page directly.",
-    qrPrint: "Print"
+    qrPrint: "Print",
+    eligibleSoonBtn: "Eligible Soon",
+    eligibleSoonTitle: "Eligible Within 7 Days",
+    eligibleSoonDesc: "Donors finishing their 90-day rest period soon. Send a polite WhatsApp reminder.",
+    eligibleSoonEmpty: "No donors are finishing their 90-day rest period in the next 7 days.",
+    eligibleSoonRemind: "Remind"
   },
   ml: {
     // Navigation
@@ -407,7 +412,12 @@ export const TRANSLATIONS = {
     campQrBtn: "ക്യാമ്പ് QR",
     qrPosterTitle: "ക്യാമ്പ് രജിസ്ട്രേഷൻ QR പോസ്റ്റർ",
     qrPosterDesc: "ക്യാമ്പുകളിലും നോട്ടീസ് ബോർഡിലും പ്രിന്റ് ചെയ്ത് വെക്കാം. സ്കാൻ ചെയ്താൽ നേരിട്ട് രജിസ്റ്റർ ചെയ്യാം.",
-    qrPrint: "പ്രിന്റ്"
+    qrPrint: "പ്രിന്റ്",
+    eligibleSoonBtn: "ഉടൻ യോഗ്യർ",
+    eligibleSoonTitle: "7 ദിവസത്തിനുള്ളിൽ യോഗ്യരാകുന്നവർ",
+    eligibleSoonDesc: "90 ദിവസത്തെ വിശ്രമം അടുത്ത 7 ദിവസത്തിനുള്ളിൽ പൂർത്തിയാകുന്ന ഡോണർമാർ. ഒറ്റ ക്ലിക്കിൽ WhatsApp ഓർമ്മപ്പെടുത്തൽ അയക്കാം.",
+    eligibleSoonEmpty: "അടുത്ത 7 ദിവസത്തിനുള്ളിൽ യോഗ്യരാകുന്ന ഡോണർമാർ ആരുമില്ല.",
+    eligibleSoonRemind: "ഓർമ്മിപ്പിക്കുക"
   }
 };
 

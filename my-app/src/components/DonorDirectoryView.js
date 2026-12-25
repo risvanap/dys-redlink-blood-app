@@ -77,7 +77,9 @@ export default function DonorDirectoryView({
   onOpenCampPreRegister,
   onOpenEditCamp,
   onOpenViewCampRegs,
-  onOpenQrPoster
+  onOpenQrPoster,
+  eligibleSoonCount = 0,
+  onOpenEligibleSoon
 }) {
   const hasActiveFilter =
     selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly || Boolean(compatibleForGroup);
@@ -274,6 +276,16 @@ export default function DonorDirectoryView({
         </span>
 
         <div className="results-status-actions">
+          {isAdmin && onOpenEligibleSoon && (
+            <button
+              type="button"
+              className="btn-eligible-soon"
+              onClick={onOpenEligibleSoon}
+              title="Donors finishing 90-day rest within 7 days (Admin Only)"
+            >
+              <FiClock /> {getText(lang, "eligibleSoonBtn")} ({eligibleSoonCount})
+            </button>
+          )}
           {isAdmin && filteredDonors.length > 0 && onExportCsv && (
             <button
               type="button"

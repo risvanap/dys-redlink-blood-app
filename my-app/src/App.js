@@ -61,6 +61,7 @@ import ThankYouCardModal from "./components/ThankYouCardModal";
 import SosPosterModal from "./components/SosPosterModal";
 import DonationHistoryModal from "./components/DonationHistoryModal";
 import QrPosterModal from "./components/QrPosterModal";
+import EligibleSoonModal from "./components/EligibleSoonModal";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -100,6 +101,7 @@ function App() {
   const [sosPosterReq, setSosPosterReq] = useState(null);
   const [historyDonor, setHistoryDonor] = useState(null);
   const [isQrPosterOpen, setIsQrPosterOpen] = useState(false);
+  const [isEligibleSoonOpen, setIsEligibleSoonOpen] = useState(false);
 
   // Active tab: read ?tab= from URL so scanned QR codes open Register directly
   const [activeTab, setActiveTab] = useState(() => {
@@ -730,6 +732,15 @@ function App() {
     return result;
   }, [donors, selectedBlood, compatibleForGroup, searchQuery, userLocation, sortBy, availableOnly, nowMs]);
 
+  // Admin-only list of donors finishing 90-day rest within the next 7 days
+  const eligibleSoonDonors = useMemo(() => {
+    return donors
+      .filter((d) => !d.isUnavailable)
+      .map((d) => ({ ...d, eligibility: getDonorEligibility(d.lastDonatedDate, nowMs) }))
+      .filter((d) => !d.eligibility.isAvailable && d.eligibility.daysRemaining <= 7)
+      .sort((a, b) => a.eligibility.daysRemaining - b.eligibility.daysRemaining);
+  }, [donors, nowMs]);
+
   // Filter hospitals and certified blood banks
   const filteredHospitals = useMemo(() => {
     return HOSPITALS_DATA.filter((h) => {
@@ -1148,6 +1159,8 @@ function App() {
             onOpenEditCamp={() => setIsEditCampOpen(true)}
             onOpenViewCampRegs={() => setIsCampRegsOpen(true)}
             onOpenQrPoster={() => setIsQrPosterOpen(true)}
+            eligibleSoonCount={eligibleSoonDonors.length}
+            onOpenEligibleSoon={() => setIsEligibleSoonOpen(true)}
           />
         );
 
@@ -1387,6 +1400,14 @@ function App() {
         camp={upcomingCamp}
         lang={lang}
         onClose={() => setIsQrPosterOpen(false)}
+      />
+
+      <EligibleSoonModal
+        isOpen={isEligibleSoonOpen}
+        isMobile={isMobile}
+        donors={eligibleSoonDonors}
+        lang={lang}
+        onClose={() => setIsEligibleSoonOpen(false)}
       />
 
       {/* Toast Notifications */}

@@ -10,6 +10,14 @@ const recentDonationIso = (() => {
   return `${y}-${m}-${day}`;
 })();
 
+const eligibleSoonIso = (() => {
+  const d = new Date(Date.now() - 86 * 24 * 60 * 60 * 1000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+})();
+
 const todayIso = (() => {
   const d = new Date();
   const y = d.getFullYear();
@@ -46,6 +54,15 @@ const mockDonors = [
     donationHistory: ["2025-10-01", "2026-02-01", todayIso],
     donationCount: 3,
     createdAt: "2026-01-03T00:00:00.000Z"
+  },
+  {
+    id: "d4",
+    name: "Soon Donor",
+    blood: "AB+",
+    place: "Wandoor",
+    phone: "9888777666",
+    lastDonatedDate: eligibleSoonIso,
+    createdAt: "2026-01-04T00:00:00.000Z"
   }
 ];
 
@@ -234,10 +251,11 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Next quote/i }));
     expect(screen.getByText(/Donate blood today/i)).toBeInTheDocument();
 
-    // Non-admin user sees Edit, NOT Delete and NOT Export CSV
+    // Non-admin user sees Edit, NOT Delete, NOT Export CSV and NOT Eligible Soon
     expect(container.querySelector(".donor-card-edit-btn")).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Export CSV/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Eligible Soon/i })).not.toBeInTheDocument();
 
     // Thank You Donor Card button ONLY appears for same-day donors
     expect(screen.queryByLabelText(/Thank You card for Arjun Menon/i)).not.toBeInTheDocument();
@@ -264,6 +282,15 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(container.querySelector(".donor-card-menu-btn")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Edit Camp/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /View List/i })).toBeInTheDocument();
+
+    // Admin sees Eligible Soon (1) and WhatsApp reminder link inside modal
+    fireEvent.click(screen.getByRole("button", { name: /Eligible Soon \(1\)/i }));
+    expect(screen.getByText(/Eligible Within 7 Days \(1\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Remind Soon Donor on WhatsApp/i)).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/919888777666")
+    );
+    fireEvent.click(screen.getByLabelText(/Close eligible soon modal/i));
 
     // Admin Unavailable/Available toggle button is available
     expect(screen.getByLabelText(/Mark Arjun Menon unavailable/i)).toBeInTheDocument();

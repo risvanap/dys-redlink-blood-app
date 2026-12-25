@@ -4924,6 +4924,47 @@
   color: var(--primary);
 }
 
+/* --- Admin-only Eligible Soon Button & Modal --- */
+.btn-eligible-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+  font-family: var(--font-body);
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-eligible-soon:hover {
+  background: #f59e0b;
+  color: #ffffff;
+  border-color: #f59e0b;
+}
+
+.eligible-soon-item {
+  flex-wrap: wrap;
+}
+
+.btn-eligible-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(145deg, #25d366, #16a34a);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .btn-thankyou-wa {
   flex: 1;
   padding: 12px;
