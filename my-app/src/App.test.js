@@ -202,12 +202,19 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Next quote/i }));
     expect(screen.getByText(/Donate blood today/i)).toBeInTheDocument();
 
-    // Non-admin user sees Edit, NOT Delete and NOT Export CSV
+    // Non-admin user sees Edit & Thank You, NOT Delete and NOT Export CSV
     expect(container.querySelector(".donor-card-edit-btn")).toBeInTheDocument();
+    expect(container.querySelector(".donor-card-award-btn")).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Export CSV/i })).not.toBeInTheDocument();
 
-    // Sign in via Firebase Admin Email/Password -> Delete, Export CSV & Edit Camp appear
+    // Thank You Donor Card modal opens with canvas preview
+    fireEvent.click(screen.getByLabelText(/Thank You card for Arjun Menon/i));
+    expect(screen.getByText(/Thank You Donor Card/i)).toBeInTheDocument();
+    expect(container.querySelector(".thankyou-canvas")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close thank you card modal/i));
+
+    // Sign in via Firebase Admin Email/Password -> Delete, Export CSV, Unavailable Toggle & Edit Camp appear
     fireEvent.click(screen.getByRole("button", { name: /Admin Login/i }));
     fireEvent.change(screen.getByPlaceholderText(/admin@example\.com/i), {
       target: { value: "admin@dysredlink.org" }
@@ -220,6 +227,10 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(container.querySelector(".donor-card-menu-btn")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Edit Camp/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /View List/i })).toBeInTheDocument();
+
+    // Admin Unavailable/Available toggle button is available
+    expect(screen.getByLabelText(/Mark Arjun Menon unavailable/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Mark Arjun Menon unavailable/i));
     fireEvent.click(screen.getByRole("button", { name: /View List/i }));
     expect(screen.getByText(/Camp Pre-Registrations/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close camp registrations modal/i));

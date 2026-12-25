@@ -54,6 +54,7 @@ import {
   EditCampModal,
   CampRegistrationsModal
 } from "./components/UpcomingCampBanner";
+import ThankYouCardModal from "./components/ThankYouCardModal";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -87,6 +88,9 @@ function App() {
 
   // Compatible blood group filter triggered from SOS card
   const [compatibleForGroup, setCompatibleForGroup] = useState(null);
+
+  // Shareable Thank You Donor Card modal
+  const [thankYouDonor, setThankYouDonor] = useState(null);
 
   // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
   const [activeTab, setActiveTab] = useState("find");
@@ -691,7 +695,7 @@ function App() {
     });
 
     if (availableOnly) {
-      result = result.filter((d) => d.eligibility.isAvailable);
+      result = result.filter((d) => d.eligibility.isAvailable && !d.isUnavailable);
     }
 
     if (sortBy === "nearest") {
@@ -940,6 +944,33 @@ function App() {
     }
   };
 
+  // Admin-only: toggle donor temporarily Unavailable / Available without deleting
+  const handleToggleDonorUnavailable = async (donor) => {
+    if (!isAdmin || !donor?.id) {
+      showToast("error", "Admin login required to change availability status.");
+      return;
+    }
+    const nextUnavailable = !donor.isUnavailable;
+    try {
+      await updateDoc(doc(db, "donors", donor.id), {
+        isUnavailable: nextUnavailable,
+        updatedAt: new Date().toISOString()
+      });
+      setDonors((prev) =>
+        prev.map((d) => (d.id === donor.id ? { ...d, isUnavailable: nextUnavailable } : d))
+      );
+      showToast(
+        "info",
+        nextUnavailable
+          ? `${donor.name} marked as Unavailable.`
+          : `${donor.name} marked as Available.`
+      );
+    } catch (err) {
+      console.error("Toggle unavailable error:", err);
+      showToast("error", "Could not update donor status.");
+    }
+  };
+
   // Delete modal handlers (Admin Only)
   const requestDelete = (donor) => {
     if (!isAdmin) {
@@ -997,8 +1028,8 @@ function App() {
       return;
     }
     const ordered = [...filteredDonors].sort((a, b) => {
-      const aAvail = a.eligibility?.isAvailable !== false;
-      const bAvail = b.eligibility?.isAvailable !== false;
+      const aAvail = !a.isUnavailable && a.eligibility?.isAvailable !== false;
+      const bAvail = !b.isUnavailable && b.eligibility?.isAvailable !== false;
       return Number(bAvail) - Number(aAvail);
     });
     const maxItems = 25;
@@ -1007,11 +1038,12 @@ function App() {
     const locLabel = searchQuery.trim() ? ` (${searchQuery.trim()})` : "";
     const statusLabel = availableOnly ? " • Available Now" : "";
     const lines = shown.map((d, i) => {
-      const restingNote =
-        d.eligibility && !d.eligibility.isAvailable
-          ? ` [Resting - ${d.eligibility.daysRemaining}d left]`
-          : "";
-      return `${i + 1}. ${d.name} (${d.blood}) — ${d.place} | +91 ${normalizePhone10(d.phone)}${restingNote}`;
+      const statusNote = d.isUnavailable
+        ? " [Unavailable]"
+        : d.eligibility && !d.eligibility.isAvailable
+        ? ` [Resting - ${d.eligibility.daysRemaining}d left]`
+        : "";
+      return `${i + 1}. ${d.name} (${d.blood}) — ${d.place} | +91 ${normalizePhone10(d.phone)}${statusNote}`;
     });
     const moreNote =
       ordered.length > maxItems ? `\n...and ${ordered.length - maxItems} more donors.` : "";
@@ -1060,6 +1092,8 @@ function App() {
             onExportCsv={handleExportCsv}
             onEdit={openEditDonor}
             onDelete={requestDelete}
+            onToggleUnavailable={handleToggleDonorUnavailable}
+            onOpenThankYou={(donor) => setThankYouDonor(donor)}
             onNavigateRegister={() => setActiveTab("register")}
             onOpenPhoto={(idx) => setLightboxIndex(idx)}
             onOpenGallery={() => setActiveTab(isMobile ? "guide" : "gallery")}
@@ -1275,6 +1309,14 @@ function App() {
         onClose={() => setIsCampRegsOpen(false)}
         onExportCsv={handleExportCampRegsCsv}
         onDeleteReg={handleDeleteCampReg}
+      />
+
+      <ThankYouCardModal
+        isOpen={Boolean(thankYouDonor)}
+        isMobile={isMobile}
+        donor={thankYouDonor}
+        lang={lang}
+        onClose={() => setThankYouDonor(null)}
       />
 
       {/* Toast Notifications */}

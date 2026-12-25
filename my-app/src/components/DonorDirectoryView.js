@@ -16,7 +16,10 @@ import {
   FiList,
   FiMessageSquare,
   FiClock,
-  FiDownload
+  FiDownload,
+  FiAward,
+  FiUserX,
+  FiUserCheck
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { BLOOD_GROUPS, getCompatibleDonors } from "../data/bloodData";
@@ -53,6 +56,8 @@ export default function DonorDirectoryView({
   onExportCsv,
   onEdit,
   onDelete,
+  onToggleUnavailable,
+  onOpenThankYou,
   onNavigateRegister,
   onOpenPhoto,
   onOpenGallery,
@@ -320,16 +325,20 @@ export default function DonorDirectoryView({
                       <div className="table-donor-name">
                         <span>{d.name}</span>
                         <FiCheckCircle className="verified-icon" title="Voluntary Donor" />
-                        {d.eligibility && !d.eligibility.isAvailable ? (
+                        {d.isUnavailable ? (
+                          <span className="eligibility-badge unavailable eligibility-badge--compact">
+                            {getText(lang, "unavailable")}
+                          </span>
+                        ) : d.eligibility && !d.eligibility.isAvailable ? (
                           <span
                             className="eligibility-badge resting eligibility-badge--compact"
                             title={`Eligible on ${d.eligibility.eligibleDateLabel}`}
                           >
-                            <FiClock /> Resting ({d.eligibility.daysRemaining}d)
+                            <FiClock /> {getText(lang, "resting")} ({d.eligibility.daysRemaining}d)
                           </span>
                         ) : (
                           <span className="eligibility-badge available eligibility-badge--compact">
-                            Available
+                            {getText(lang, "availableNow")}
                           </span>
                         )}
                       </div>
@@ -398,6 +407,30 @@ export default function DonorDirectoryView({
                         >
                           <FiShare2 />
                         </button>
+                        {onOpenThankYou && (
+                          <button
+                            type="button"
+                            className="table-btn table-btn--award"
+                            onClick={() => onOpenThankYou(d)}
+                            title="Thank You Donor Card"
+                          >
+                            <FiAward />
+                          </button>
+                        )}
+                        {isAdmin && onToggleUnavailable && (
+                          <button
+                            type="button"
+                            className="table-btn table-btn--neutral"
+                            onClick={() => onToggleUnavailable(d)}
+                            title={
+                              d.isUnavailable
+                                ? getText(lang, "markAvailable")
+                                : getText(lang, "markUnavailable")
+                            }
+                          >
+                            {d.isUnavailable ? <FiUserCheck /> : <FiUserX />}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="table-btn table-btn--edit"
@@ -440,6 +473,8 @@ export default function DonorDirectoryView({
               onShare={onShare}
               onEdit={onEdit}
               onDelete={onDelete}
+              onToggleUnavailable={onToggleUnavailable}
+              onOpenThankYou={onOpenThankYou}
               variant={isMobile ? "mobile" : "desktop"}
             />
           ))}

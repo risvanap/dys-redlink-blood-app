@@ -178,7 +178,14 @@ export const TRANSLATIONS = {
     checkCareDesc: "Drink plenty of fluids (500ml of water), eat a wholesome low-fat meal, and avoid smoking/alcohol 24 hours prior.",
     tabCompat: "Compatibility",
     tabChecklist: "Checklist",
-    tabCampPhotos: "Camp Photos"
+    tabCampPhotos: "Camp Photos",
+    thankYouTitle: "Thank You Donor Card",
+    thankYouDesc: "Download as a crisp PNG or share straight to WhatsApp Status.",
+    thankYouDownload: "Download PNG",
+    thankYouShare: "WhatsApp",
+    unavailable: "Unavailable",
+    markUnavailable: "Mark Unavailable (Admin)",
+    markAvailable: "Mark Available (Admin)"
   },
   ml: {
     // Navigation
@@ -359,7 +366,14 @@ export const TRANSLATIONS = {
     checkCareDesc: "നന്നായി വെള്ളം കുടിക്കുക (500ml), ലഘുഭക്ഷണം കഴിക്കുക, 24 മണിക്കൂർ മുൻപ് പുകവലിയും മദ്യപാനവും ഒഴിവാക്കുക.",
     tabCompat: "യോജിപ്പ്",
     tabChecklist: "യോഗ്യത",
-    tabCampPhotos: "ക്യാമ്പ് ഫോട്ടോകൾ"
+    tabCampPhotos: "ക്യാമ്പ് ഫോട്ടോകൾ",
+    thankYouTitle: "അഭിനന്ദന കാർഡ്",
+    thankYouDesc: "കാർഡ് PNG ഇമേജായി ഡൗൺലോഡ് ചെയ്യാനോ WhatsApp സ്റ്റാറ്റസായി ഷെയർ ചെയ്യാനോ സാധിക്കും.",
+    thankYouDownload: "PNG ഡൗൺലോഡ്",
+    thankYouShare: "വാട്സാപ്പ്",
+    unavailable: "ലഭ്യമല്ല",
+    markUnavailable: "Unavailable ആക്കുക (Admin)",
+    markAvailable: "Available ആക്കുക (Admin)"
   }
 };
 

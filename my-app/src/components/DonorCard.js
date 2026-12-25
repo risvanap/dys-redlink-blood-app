@@ -9,7 +9,10 @@ import {
   FiCheckCircle,
   FiMessageSquare,
   FiCompass,
-  FiClock
+  FiClock,
+  FiAward,
+  FiUserX,
+  FiUserCheck
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { getText } from "../data/translations";
@@ -23,6 +26,8 @@ export default function DonorCard({
   onShare,
   onEdit,
   onDelete,
+  onToggleUnavailable,
+  onOpenThankYou,
   variant = "desktop"
 }) {
   const cleanPhone = (donor.phone || "").toString().replace(/\D/g, "");
@@ -36,7 +41,7 @@ export default function DonorCard({
   )}%20blood%20in%20${encodeURIComponent(donor.place || "")}.%20Patient%20in%20critical%20need.%20Can%20you%20please%20help?`;
 
   return (
-    <article className={`donor-card donor-card--${variant}`}>
+    <article className={`donor-card donor-card--${variant} ${donor.isUnavailable ? "donor-card--unavailable" : ""}`}>
       <div className="donor-card-top">
         <div className="donor-blood-badge">{donor.blood}</div>
 
@@ -67,9 +72,13 @@ export default function DonorCard({
             </div>
           )}
 
-          {donor.eligibility && (
+          {(donor.isUnavailable || donor.eligibility) && (
             <div className="eligibility-badge-row">
-              {donor.eligibility.isAvailable ? (
+              {donor.isUnavailable ? (
+                <span className="eligibility-badge unavailable" title="Temporarily unreachable">
+                  <FiUserX /> {getText(lang, "unavailable")}
+                </span>
+              ) : donor.eligibility.isAvailable ? (
                 <span
                   className="eligibility-badge available"
                   title={
@@ -93,6 +102,38 @@ export default function DonorCard({
         </div>
 
         <div className="card-top-actions">
+          {onOpenThankYou && (
+            <button
+              type="button"
+              className="donor-card-award-btn"
+              onClick={() => onOpenThankYou(donor)}
+              title="Thank You Donor Card"
+              aria-label={`Thank You card for ${donor.name}`}
+            >
+              <FiAward />
+            </button>
+          )}
+
+          {isAdmin && onToggleUnavailable && (
+            <button
+              type="button"
+              className={`donor-card-status-btn ${donor.isUnavailable ? "is-unavailable" : ""}`}
+              onClick={() => onToggleUnavailable(donor)}
+              title={
+                donor.isUnavailable
+                  ? getText(lang, "markAvailable")
+                  : getText(lang, "markUnavailable")
+              }
+              aria-label={
+                donor.isUnavailable
+                  ? `Mark ${donor.name} available`
+                  : `Mark ${donor.name} unavailable`
+              }
+            >
+              {donor.isUnavailable ? <FiUserCheck /> : <FiUserX />}
+            </button>
+          )}
+
           <button
             type="button"
             className="donor-card-edit-btn"

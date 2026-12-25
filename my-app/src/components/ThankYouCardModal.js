@@ -1,0 +1,259 @@
+import { useEffect, useRef, useState } from "react";
+import { FiAward, FiDownload, FiX } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
+import dysRedlinkEmblem from "../assets/dys-redlink-emblem.png";
+import { getText } from "../data/translations";
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function renderCertificateCanvas(canvas, donor, dateLabel) {
+  if (!canvas || !donor) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const W = 1080;
+  const H = 1350;
+  canvas.width = W;
+  canvas.height = H;
+
+  const paint = (logoImg) => {
+    // Rich obsidian-crimson backdrop
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0b1020");
+    bg.addColorStop(0.45, "#230916");
+    bg.addColorStop(1, "#090d18");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial crimson aura behind centerpiece
+    const aura = ctx.createRadialGradient(W / 2, 470, 60, W / 2, 470, 440);
+    aura.addColorStop(0, "rgba(225, 29, 72, 0.34)");
+    aura.addColorStop(1, "rgba(225, 29, 72, 0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer luxury border frame
+    drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
+    ctx.strokeStyle = "rgba(251, 113, 133, 0.38)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner hairline border
+    drawRoundedRect(ctx, 68, 68, W - 136, H - 136, 26);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Emblem logo
+    if (logoImg) {
+      const size = 148;
+      ctx.drawImage(logoImg, (W - size) / 2, 112, size, size);
+    }
+
+    // Organization Header
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 46px Outfit, Segoe UI, sans-serif";
+    ctx.fillText("DYS REDLINK", W / 2, 318);
+
+    ctx.fillStyle = "#fb7185";
+    ctx.font = "700 22px Outfit, Segoe UI, sans-serif";
+    ctx.fillText("BLOOD DONATION ARMY  •  PALAMADAM", W / 2, 356);
+
+    // Appreciation Eyebrow Pill
+    drawRoundedRect(ctx, W / 2 - 210, 404, 420, 52, 26);
+    ctx.fillStyle = "rgba(225, 29, 72, 0.22)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(251, 113, 133, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fecdd3";
+    ctx.font = "800 21px Outfit, Segoe UI, sans-serif";
+    ctx.fillText("APPRECIATION CERTIFICATE", W / 2, 438);
+
+    // Main Headline
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 72px Outfit, Segoe UI, sans-serif";
+    ctx.fillText("Thank You!", W / 2, 558);
+
+    ctx.fillStyle = "#fda4af";
+    ctx.font = "700 32px 'Noto Sans Malayalam', Segoe UI, sans-serif";
+    ctx.fillText("നന്ദി, ജീവൻരക്ഷകാ!", W / 2, 614);
+
+    // Blood Group Badge
+    const bgGrad = ctx.createLinearGradient(W / 2 - 90, 665, W / 2 + 90, 825);
+    bgGrad.addColorStop(0, "#f43f5e");
+    bgGrad.addColorStop(1, "#be123c");
+    drawRoundedRect(ctx, W / 2 - 90, 665, 180, 150, 32);
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 66px Outfit, Segoe UI, sans-serif";
+    ctx.fillText(donor.blood || "?", W / 2, 762);
+
+    // Donor Name & Location
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 56px Outfit, Segoe UI, sans-serif";
+    const displayName = (donor.name || "Life Saver").slice(0, 26);
+    ctx.fillText(displayName, W / 2, 902);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 28px 'Plus Jakarta Sans', Segoe UI, sans-serif";
+    ctx.fillText(donor.place || "Kerala", W / 2, 948);
+
+    // Divider line
+    ctx.beginPath();
+    ctx.moveTo(220, 998);
+    ctx.lineTo(W - 220, 998);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Bilingual Gratitude Quote
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "600 26px 'Plus Jakarta Sans', Segoe UI, sans-serif";
+    ctx.fillText("“A single drop of your blood can give someone", W / 2, 1062);
+    ctx.fillText("a whole lifetime of hope.”", W / 2, 1098);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 23px 'Noto Sans Malayalam', Segoe UI, sans-serif";
+    ctx.fillText("നിങ്ങളുടെ ഒരു തുള്ളി രക്തം മറ്റൊരാൾക്ക്", W / 2, 1148);
+    ctx.fillText("ഒരു ആയുസ്സ് മുഴുവൻ സമ്മാനിച്ചേക്കാം.", W / 2, 1184);
+
+    // Footer Date & URL
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 20px 'Plus Jakarta Sans', Segoe UI, sans-serif";
+    ctx.fillText(`${dateLabel}  •  dys-redlink-blood-app.vercel.app`, W / 2, 1252);
+  };
+
+  paint(null);
+  const img = new Image();
+  img.onload = () => paint(img);
+  img.onerror = () => paint(null);
+  img.src = dysRedlinkEmblem;
+}
+
+export default function ThankYouCardModal({ isOpen, isMobile, donor, lang = "en", onClose }) {
+  const canvasRef = useRef(null);
+  const [dateLabel] = useState(() =>
+    new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+  );
+
+  useEffect(() => {
+    if (!isOpen || !donor) return;
+    renderCertificateCanvas(canvasRef.current, donor, dateLabel);
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, donor, dateLabel, onClose]);
+
+  if (!isOpen || !donor) return null;
+
+  const slug = (donor.name || "donor")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const fileName = `dys-redlink-thank-you-${slug || "donor"}.png`;
+
+  const handleDownload = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    try {
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch {}
+  };
+
+  const handleShare = async () => {
+    const caption = `🙏 Thank you ${donor.name} (${donor.blood}) for saving lives!\n— DYS REDLINK • BLOOD DONATION ARMY\nhttps://dys-redlink-blood-app.vercel.app/`;
+    const canvas = canvasRef.current;
+    if (canvas && navigator.share && navigator.canShare && typeof canvas.toBlob === "function") {
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          try {
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: "Thank You Life Saver", text: caption, files: [file] });
+              return;
+            }
+          } catch {}
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, "_blank", "noopener,noreferrer");
+      }, "image/png");
+      return;
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <div
+      className={`modal-overlay ${isMobile ? "modal-overlay--sheet" : ""}`}
+      onClick={onClose}
+    >
+      <div
+        className={`modal-dialog ${isMobile ? "modal-sheet" : "modal-dialog--thankyou"}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="thankyou-modal-title"
+      >
+        {isMobile && <div className="sheet-drag-handle" aria-hidden="true" />}
+
+        <div className="modal-top-bar">
+          <div className="modal-icon-wrap modal-icon-wrap--sos">
+            <FiAward />
+          </div>
+          <button
+            type="button"
+            className="modal-close-x"
+            onClick={onClose}
+            aria-label="Close thank you card modal"
+          >
+            <FiX />
+          </button>
+        </div>
+
+        <h3 id="thankyou-modal-title" className="modal-title">
+          {getText(lang, "thankYouTitle")}
+        </h3>
+        <p className="modal-desc">{getText(lang, "thankYouDesc")}</p>
+
+        <div className="thankyou-preview-wrap">
+          <canvas ref={canvasRef} className="thankyou-canvas" />
+        </div>
+
+        <div className="modal-actions" style={{ marginTop: "14px" }}>
+          <button type="button" className="btn-modal-save" onClick={handleDownload}>
+            <FiDownload /> {getText(lang, "thankYouDownload")}
+          </button>
+          <button type="button" className="btn-thankyou-wa" onClick={handleShare}>
+            <FaWhatsapp /> {getText(lang, "thankYouShare")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
