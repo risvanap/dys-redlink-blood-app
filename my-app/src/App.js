@@ -29,6 +29,7 @@ import {
   getDonorEligibility,
   getCompatibleDonors,
   isDonatedToday,
+  getTodayDateString,
   getDonationHistory,
   getDonationCount
 } from "./data/bloodData";
@@ -98,6 +99,7 @@ function App() {
 
   // Shareable Thank You Donor Card, SOS Poster, Donation History & QR Poster modals
   const [thankYouDonor, setThankYouDonor] = useState(null);
+  const [isSavingThankYouPhoto, setIsSavingThankYouPhoto] = useState(false);
   const [sosPosterReq, setSosPosterReq] = useState(null);
   const [historyDonor, setHistoryDonor] = useState(null);
   const [isQrPosterOpen, setIsQrPosterOpen] = useState(false);
@@ -1023,6 +1025,47 @@ function App() {
     }
   };
 
+  // Admin-only: save/remove compressed same-day Thank You photo in Firestore
+  const handleSaveThankYouPhoto = async (donor, photoDataUrl) => {
+    if (!isAdmin || !donor?.id) {
+      showToast("error", "Admin login required to save donor photo.");
+      return;
+    }
+    const today = getTodayDateString();
+    const fields = photoDataUrl
+      ? {
+          thankYouPhotoDataUrl: photoDataUrl,
+          thankYouPhotoDate: today,
+          updatedAt: new Date().toISOString()
+        }
+      : {
+          thankYouPhotoDataUrl: "",
+          thankYouPhotoDate: "",
+          updatedAt: new Date().toISOString()
+        };
+    setIsSavingThankYouPhoto(true);
+    try {
+      await updateDoc(doc(db, "donors", donor.id), fields);
+      setDonors((prev) =>
+        prev.map((d) => (d.id === donor.id ? { ...d, ...fields } : d))
+      );
+      setThankYouDonor((prev) =>
+        prev && prev.id === donor.id ? { ...prev, ...fields } : prev
+      );
+      showToast(
+        "success",
+        photoDataUrl
+          ? "Donor photo saved for today's Thank You Card!"
+          : "Donor photo removed."
+      );
+    } catch (err) {
+      console.error("Error saving Thank You photo:", err);
+      showToast("error", "Could not save photo. Try a smaller image.");
+    } finally {
+      setIsSavingThankYouPhoto(false);
+    }
+  };
+
   // Delete modal handlers (Admin Only)
   const requestDelete = (donor) => {
     if (!isAdmin) {
@@ -1375,6 +1418,8 @@ function App() {
         isAdmin={isAdmin}
         donor={thankYouDonor}
         lang={lang}
+        isSavingPhoto={isSavingThankYouPhoto}
+        onSavePhoto={handleSaveThankYouPhoto}
         onClose={() => setThankYouDonor(null)}
       />
 

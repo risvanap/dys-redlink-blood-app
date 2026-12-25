@@ -2,7 +2,51 @@ import { useEffect, useRef, useState } from "react";
 import { FiAward, FiCamera, FiDownload, FiTrash2, FiX } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import dysRedlinkEmblem from "../assets/dys-redlink-emblem.png";
+import { getTodayDateString } from "../data/bloodData";
 import { getText } from "../data/translations";
+
+function compressPhotoFileToDataUrl(file, maxSize = 360, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Invalid image data."));
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => resolve(reader.result);
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            resolve(reader.result);
+            return;
+          }
+          const side = Math.min(w, h);
+          const sx = (w - side) / 2;
+          const sy = (h - side) / 2;
+          const outSize = Math.min(maxSize, side);
+          const off = document.createElement("canvas");
+          off.width = outSize;
+          off.height = outSize;
+          const ctx = off.getContext("2d");
+          if (!ctx) {
+            resolve(reader.result);
+            return;
+          }
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
+          resolve(off.toDataURL("image/jpeg", quality));
+        } catch {
+          resolve(reader.result);
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -233,7 +277,16 @@ function renderCertificateCanvas(canvas, donor, dateLabel, photoDataUrl) {
   }
 }
 
-export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, donor, lang = "en", onClose }) {
+export default function ThankYouCardModal({
+  isOpen,
+  isMobile,
+  isAdmin = false,
+  donor,
+  lang = "en",
+  isSavingPhoto = false,
+  onSavePhoto,
+  onClose
+}) {
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
   const [photoDataUrl, setPhotoDataUrl] = useState(null);
@@ -241,13 +294,21 @@ export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, d
     new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
   );
 
-  // Reset uploaded photo when modal closes or switches donor
+  // Sync saved same-day photo from Firestore donor record when opening or switching donor
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || !donor) {
       setPhotoDataUrl(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
     }
-  }, [isOpen, donor?.id]);
+    const today = getTodayDateString();
+    if (donor.thankYouPhotoDataUrl && donor.thankYouPhotoDate === today) {
+      setPhotoDataUrl(donor.thankYouPhotoDataUrl);
+    } else {
+      setPhotoDataUrl(null);
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, [isOpen, donor]);
 
   useEffect(() => {
     if (!isOpen || !donor) return;
@@ -261,23 +322,27 @@ export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, d
 
   if (!isOpen || !donor) return null;
 
-  const handlePhotoChange = (e) => {
+  const handlePhotoChange = async (e) => {
     if (!isAdmin) return;
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setPhotoDataUrl(reader.result);
+    try {
+      const compressed = await compressPhotoFileToDataUrl(file);
+      setPhotoDataUrl(compressed);
+      if (onSavePhoto) {
+        await onSavePhoto(donor, compressed);
       }
-    };
-    reader.readAsDataURL(file);
+    } catch {}
   };
 
-  const handleRemovePhoto = () => {
+  const handleRemovePhoto = async () => {
+    if (!isAdmin) return;
     setPhotoDataUrl(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (onSavePhoto) {
+      await onSavePhoto(donor, null);
+    }
   };
 
   const slug = (donor.name || "donor")
@@ -374,9 +439,12 @@ export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, d
               type="button"
               className="btn-thankyou-photo"
               onClick={() => fileInputRef.current?.click()}
+              disabled={isSavingPhoto}
             >
               <FiCamera />{" "}
-              {photoDataUrl
+              {isSavingPhoto
+                ? "Saving..."
+                : photoDataUrl
                 ? getText(lang, "thankYouChangePhoto")
                 : getText(lang, "thankYouAddPhoto")}
             </button>
@@ -385,6 +453,7 @@ export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, d
                 type="button"
                 className="btn-thankyou-photo-remove"
                 onClick={handleRemovePhoto}
+                disabled={isSavingPhoto}
               >
                 <FiTrash2 /> {getText(lang, "thankYouRemovePhoto")}
               </button>

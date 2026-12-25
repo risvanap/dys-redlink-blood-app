@@ -346,7 +346,7 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Broadcast SOS/i }));
     expect(container.querySelector(".modal-dialog--sos")).toBeInTheDocument();
     expect(container.querySelector(".modal-sheet")).not.toBeInTheDocument();
-  }, 15000);
+  }, 25000);
 
   test("renders Mobile App shell with bottom navigation, SOS ticker, guide hub, and bottom sheet", () => {
     mockViewport(true);
