@@ -4,7 +4,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import dysRedlinkEmblem from "../assets/dys-redlink-emblem.png";
 import { getText } from "../data/translations";
 
-export const REGISTER_QR_URL = "https://dys-redlink-blood-app.vercel.app/?tab=register";
+export const REGISTER_QR_URL = "https://dys-redlink-blood-app.vercel.app/?camp=register";
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -85,11 +85,11 @@ function renderQrPosterCanvas(canvas, camp, qrUrl) {
 
     ctx.fillStyle = "#be123c";
     ctx.font = "800 32px Outfit, Segoe UI, sans-serif";
-    ctx.fillText("AS A VOLUNTARY BLOOD DONOR", W / 2, 404);
+    ctx.fillText("FOR BLOOD DONATION CAMP", W / 2, 404);
 
     ctx.fillStyle = "#334155";
     ctx.font = "700 26px 'Noto Sans Malayalam', Segoe UI, sans-serif";
-    ctx.fillText("രക്തദാതാവായി രജിസ്റ്റർ ചെയ്യാൻ സ്കാൻ ചെയ്യൂ", W / 2, 452);
+    ctx.fillText("ക്യാമ്പിൽ പ്രീ-രജിസ്റ്റർ ചെയ്യാൻ സ്കാൻ ചെയ്യൂ", W / 2, 452);
 
     // QR Code white card frame
     const qrBoxSize = 520;
@@ -122,7 +122,7 @@ function renderQrPosterCanvas(canvas, camp, qrUrl) {
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 24px Outfit, Segoe UI, sans-serif";
-    ctx.fillText("dys-redlink-blood-app.vercel.app/?tab=register", W / 2, 1084);
+    ctx.fillText("dys-redlink-blood-app.vercel.app/?camp=register", W / 2, 1084);
 
     // Optional camp venue info
     if (camp && camp.location) {
@@ -221,7 +221,7 @@ export default function QrPosterModal({ isOpen, isMobile, camp, lang = "en", onC
   };
 
   const handleShare = async () => {
-    const caption = `🩸 Register as a voluntary blood donor with DYS REDLINK!\nScan or open this link to join:\n${REGISTER_QR_URL}`;
+    const caption = `🩸 Pre-register for the DYS REDLINK Blood Donation Camp!\nScan or open this link to reserve your slot:\n${REGISTER_QR_URL}`;
     const canvas = canvasRef.current;
     if (canvas && navigator.share && navigator.canShare && typeof canvas.toBlob === "function") {
       try {

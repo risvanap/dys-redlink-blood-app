@@ -88,7 +88,13 @@ function App() {
   // Upcoming Blood Camp & Pre-Registration state
   const [upcomingCamp, setUpcomingCamp] = useState(DEFAULT_UPCOMING_CAMP);
   const [campRegistrations, setCampRegistrations] = useState([]);
-  const [isCampPreRegOpen, setIsCampPreRegOpen] = useState(false);
+  const [isCampPreRegOpen, setIsCampPreRegOpen] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("camp") === "register";
+    } catch {
+      return false;
+    }
+  });
   const [isEditCampOpen, setIsEditCampOpen] = useState(false);
   const [isCampRegsOpen, setIsCampRegsOpen] = useState(false);
   const [isSubmittingCampReg, setIsSubmittingCampReg] = useState(false);
