@@ -399,30 +399,39 @@
 }
 
 .pc-sidebar-footer {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding-top: 10px;
   border-top: 1px solid var(--card-border);
 }
 
 .pc-admin-btn,
-.pc-theme-btn {
+.pc-theme-btn,
+.pc-install-btn,
+.pc-lang-btn {
   width: 100%;
   background: var(--input-bg);
   border: 1px solid var(--card-border);
   color: var(--text-secondary);
-  padding: 7px 11px;
+  padding: 7px 6px;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
-  font-size: 0.83rem;
+  font-size: 0.72rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
   cursor: pointer;
   transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-sidebar-footer .pc-dev-link {
+  grid-column: 1 / -1;
 }
 
 .pc-admin-btn:hover,
@@ -4465,15 +4474,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 5px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 7px 6px;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
-  font-size: 0.83rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pc-install-btn {
