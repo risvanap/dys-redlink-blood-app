@@ -234,11 +234,11 @@
   flex-shrink: 0;
   background: var(--bg-elevated);
   border-right: 1px solid var(--card-border);
-  padding: 16px 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -249,13 +249,13 @@
 .pc-sidebar-top {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .pc-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .pc-nav-item {
@@ -263,7 +263,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  padding: 8px 12px;
+  padding: 6px 12px;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
   font-size: 0.9rem;
@@ -337,29 +337,29 @@
   background: var(--input-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
-  padding: 13px;
+  padding: 10px;
 }
 
 .pc-sidebar-section-title {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 
 .pc-mini-blood-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .pc-mini-blood-tile {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 10px;
-  padding: 7px 4px;
+  padding: 5px 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
