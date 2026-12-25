@@ -229,11 +229,11 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(screen.queryByLabelText(/Thank You card for Neha Nair/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Thank You card for Today Donor/i)).toBeInTheDocument();
 
-    // Clicking Thank You Donor Card button for today's donor opens modal with canvas preview & photo upload
+    // Non-admin clicking Thank You Donor Card button does NOT see Add Donor Photo
     fireEvent.click(screen.getByLabelText(/Thank You card for Today Donor/i));
     expect(screen.getByText(/Thank You Donor Card/i)).toBeInTheDocument();
     expect(container.querySelector(".thankyou-canvas")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Add Donor Photo/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add Donor Photo/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close thank you card modal/i));
 
     // Sign in via Firebase Admin Email/Password -> Delete, Export CSV, Unavailable Toggle & Edit Camp appear
@@ -253,6 +253,11 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     // Admin Unavailable/Available toggle button is available
     expect(screen.getByLabelText(/Mark Arjun Menon unavailable/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Mark Arjun Menon unavailable/i));
+
+    // Admin opening Thank You Donor Card DOES see Add Donor Photo
+    fireEvent.click(screen.getByLabelText(/Thank You card for Today Donor/i));
+    expect(screen.getByRole("button", { name: /Add Donor Photo/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close thank you card modal/i));
     fireEvent.click(screen.getByRole("button", { name: /View List/i }));
     expect(screen.getByText(/Camp Pre-Registrations/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close camp registrations modal/i));

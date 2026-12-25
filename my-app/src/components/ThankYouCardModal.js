@@ -233,7 +233,7 @@ function renderCertificateCanvas(canvas, donor, dateLabel, photoDataUrl) {
   }
 }
 
-export default function ThankYouCardModal({ isOpen, isMobile, donor, lang = "en", onClose }) {
+export default function ThankYouCardModal({ isOpen, isMobile, isAdmin = false, donor, lang = "en", onClose }) {
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
   const [photoDataUrl, setPhotoDataUrl] = useState(null);
@@ -262,6 +262,7 @@ export default function ThankYouCardModal({ isOpen, isMobile, donor, lang = "en"
   if (!isOpen || !donor) return null;
 
   const handlePhotoChange = (e) => {
+    if (!isAdmin) return;
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type || !file.type.startsWith("image/")) return;
@@ -351,41 +352,45 @@ export default function ThankYouCardModal({ isOpen, isMobile, donor, lang = "en"
         <h3 id="thankyou-modal-title" className="modal-title">
           {getText(lang, "thankYouTitle")}
         </h3>
-        <p className="modal-desc">{getText(lang, "thankYouDesc")}</p>
+        <p className="modal-desc">
+          {getText(lang, isAdmin ? "thankYouDesc" : "thankYouDescSimple")}
+        </p>
 
         <div className="thankyou-preview-wrap">
           <canvas ref={canvasRef} className="thankyou-canvas" />
         </div>
 
-        <div className="thankyou-photo-controls">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoChange}
-            className="thankyou-photo-input"
-            aria-label={getText(lang, "thankYouAddPhoto")}
-          />
-          <button
-            type="button"
-            className="btn-thankyou-photo"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <FiCamera />{" "}
-            {photoDataUrl
-              ? getText(lang, "thankYouChangePhoto")
-              : getText(lang, "thankYouAddPhoto")}
-          </button>
-          {photoDataUrl && (
+        {isAdmin && (
+          <div className="thankyou-photo-controls">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="thankyou-photo-input"
+              aria-label={getText(lang, "thankYouAddPhoto")}
+            />
             <button
               type="button"
-              className="btn-thankyou-photo-remove"
-              onClick={handleRemovePhoto}
+              className="btn-thankyou-photo"
+              onClick={() => fileInputRef.current?.click()}
             >
-              <FiTrash2 /> {getText(lang, "thankYouRemovePhoto")}
+              <FiCamera />{" "}
+              {photoDataUrl
+                ? getText(lang, "thankYouChangePhoto")
+                : getText(lang, "thankYouAddPhoto")}
             </button>
-          )}
-        </div>
+            {photoDataUrl && (
+              <button
+                type="button"
+                className="btn-thankyou-photo-remove"
+                onClick={handleRemovePhoto}
+              >
+                <FiTrash2 /> {getText(lang, "thankYouRemovePhoto")}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="modal-actions" style={{ marginTop: "12px" }}>
           <button type="button" className="btn-modal-save" onClick={handleDownload}>

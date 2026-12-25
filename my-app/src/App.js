@@ -1329,6 +1329,7 @@ function App() {
       <ThankYouCardModal
         isOpen={Boolean(thankYouDonor)}
         isMobile={isMobile}
+        isAdmin={isAdmin}
         donor={thankYouDonor}
         lang={lang}
         onClose={() => setThankYouDonor(null)}

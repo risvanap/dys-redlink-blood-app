@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "./static/css/main.903ffd33.css",
-    "main.js": "./static/js/main.ec30ba54.js",
+    "main.js": "./static/js/main.6d338250.js",
     "static/media/dys-redlink-emblem.png": "./static/media/dys-redlink-emblem.816631b3b7b276831841.png",
     "static/media/camp-cert-handover.jpg": "./static/media/camp-cert-handover.5b6486997f462c002c54.jpg",
     "static/media/camp-team-award.jpg": "./static/media/camp-team-award.d391c64a31d04a8ea773.jpg",
@@ -9,10 +9,10 @@
     "static/media/camp-trophy.jpg": "./static/media/camp-trophy.55cd6236e5f1b423d8f3.jpg",
     "index.html": "./index.html",
     "main.903ffd33.css.map": "./static/css/main.903ffd33.css.map",
-    "main.ec30ba54.js.map": "./static/js/main.ec30ba54.js.map"
+    "main.6d338250.js.map": "./static/js/main.6d338250.js.map"
   },
   "entrypoints": [
     "static/css/main.903ffd33.css",
-    "static/js/main.ec30ba54.js"
+    "static/js/main.6d338250.js"
   ]
 }
