@@ -112,6 +112,15 @@ export default function QuoteSlideshow({ variant = "split", intervalMs = 5500 })
             <button type="button" className="dys-arrow prev" onClick={prevSlide} aria-label="Previous quote">‹</button>
 
             <div className="dys-photo-wrap">
+              {variant === "overlay" && (
+                <img
+                  key={`bg-${current.id}`}
+                  src={current.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="dys-photo-backdrop"
+                />
+              )}
               <img key={current.id} src={current.image} alt={current.alt} className="dys-photo" />
             </div>
 
