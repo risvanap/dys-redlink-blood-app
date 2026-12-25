@@ -39,74 +39,83 @@ export default function MobileLayout({
 
   return (
     <div className="mob-shell">
-      {/* --- Compact Native Mobile Top App Bar --- */}
+      {/* --- Compact Two-Row Native Mobile Top App Bar (Zero Overlap) --- */}
       <header className="mob-header">
-        <div className="mob-brand" onClick={() => setActiveTab("find")}>
-          <div className="mob-logo-wrap">
-            <img
-              src={dysRedlinkEmblem}
-              alt="DYS REDLINK Logo"
-              className="mob-logo-img"
-            />
-          </div>
-          <div className="mob-brand-text">
-            <h1 className="mob-brand-title">
-              DYS <span>REDLINK</span>
-            </h1>
-            <div className="mob-brand-sub">
-              <span className="live-dot"></span> BLOOD DONATION ARMY
+        <div className="mob-header-top">
+          <div className="mob-brand" onClick={() => setActiveTab("find")}>
+            <div className="mob-logo-wrap">
+              <img
+                src={dysRedlinkEmblem}
+                alt="DYS REDLINK Logo"
+                className="mob-logo-img"
+              />
             </div>
+            <div className="mob-brand-text">
+              <h1 className="mob-brand-title">
+                DYS <span>REDLINK</span>
+              </h1>
+              <div className="mob-brand-sub">
+                <span className="live-dot"></span> BLOOD DONATION ARMY
+              </div>
+            </div>
+          </div>
+
+          <div className="mob-header-right">
+            <button
+              type="button"
+              className={`mob-admin-btn ${isAdmin ? "active" : ""}`}
+              onClick={isAdmin ? onLogoutAdmin : onOpenAdminModal}
+              aria-label={isAdmin ? "Lock Admin Mode" : "Admin Login"}
+              title={isAdmin ? "Admin Mode Active (Tap to Lock)" : "Admin Login"}
+            >
+              {isAdmin ? <FiShield /> : <FiLock />}
+              {isAdmin && <span>Admin</span>}
+            </button>
+
+            <button
+              type="button"
+              className="theme-toggle-btn mob-theme-btn"
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              aria-label="Toggle Theme"
+            >
+              {isDarkMode ? <FiSun /> : <FiMoon />}
+            </button>
           </div>
         </div>
 
-        <div className="mob-header-right">
-          {onToggleLang && (
-            <button
-              type="button"
-              className="mob-lang-btn"
-              onClick={onToggleLang}
-              aria-label="Toggle Language"
-              title="Switch English / Malayalam"
-            >
-              {getText(lang, "langToggleShort")}
-            </button>
-          )}
-
-          {showInstallBtn && onInstallApp && (
-            <button
-              type="button"
-              className="mob-install-btn"
-              onClick={onInstallApp}
-              aria-label="Install App"
-              title="Install App"
-            >
-              <FiDownload />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={`mob-admin-btn ${isAdmin ? "active" : ""}`}
-            onClick={isAdmin ? onLogoutAdmin : onOpenAdminModal}
-            aria-label={isAdmin ? "Lock Admin Mode" : "Admin Login"}
-            title={isAdmin ? "Admin Mode Active (Tap to Lock)" : "Admin Login"}
-          >
-            {isAdmin ? <FiShield /> : <FiLock />}
-            <span>{isAdmin ? "Admin" : ""}</span>
-          </button>
-
+        <div className="mob-header-util">
           <div className="mob-stats-pill">
             <FiUsers />
             <strong>{donorsCount}</strong>
+            <span>{getText(lang, "activeDonors")}</span>
           </div>
-          <button
-            type="button"
-            className="theme-toggle-btn mob-theme-btn"
-            onClick={() => setIsDarkMode(!isDarkMode)}
-            aria-label="Toggle Theme"
-          >
-            {isDarkMode ? <FiSun /> : <FiMoon />}
-          </button>
+
+          <div className="mob-util-actions">
+            {showInstallBtn && onInstallApp && (
+              <button
+                type="button"
+                className="mob-install-btn"
+                onClick={onInstallApp}
+                aria-label="Install App"
+                title="Install App"
+              >
+                <FiDownload />
+                <span>{getText(lang, "installApp")}</span>
+              </button>
+            )}
+
+            {onToggleLang && (
+              <button
+                type="button"
+                className="mob-lang-btn"
+                onClick={onToggleLang}
+                aria-label="Toggle Language"
+                title="Switch English / Malayalam"
+              >
+                {getText(lang, "langToggleShort")}
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
