@@ -695,12 +695,7 @@ function App() {
       )
       .join("");
 
-    const win = window.open("", "_blank", "width=920,height=760");
-    if (!win) {
-      showToast("error", "Popup blocked. Please allow popups to export PDF.");
-      return;
-    }
-    win.document.write(`<!doctype html>
+    const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -753,11 +748,55 @@ function App() {
     <span>DYS REDLINK • Connect • Donate • Save Lives</span>
     <span>dys-redlink-blood-app.vercel.app</span>
   </div>
-  <script>window.onload = function() { window.print(); };</script>
 </body>
-</html>`);
-    win.document.close();
-    showToast("info", "Opened printable PDF view — choose 'Save as PDF' to download.");
+</html>`;
+
+    // Popup-free print-to-PDF using a hidden iframe (works on iOS Safari, Android & Desktop)
+    try {
+      const iframe = document.createElement("iframe");
+      iframe.setAttribute("aria-hidden", "true");
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      iframe.style.visibility = "hidden";
+      document.body.appendChild(iframe);
+
+      const docObj = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!docObj) {
+        iframe.remove();
+        showToast("error", "Could not prepare PDF print view on this browser.");
+        return;
+      }
+      docObj.open();
+      docObj.write(html);
+      docObj.close();
+
+      const cleanup = () => {
+        setTimeout(() => {
+          try {
+            iframe.remove();
+          } catch {}
+        }, 1500);
+      };
+
+      setTimeout(() => {
+        try {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+          showToast("info", "Choose 'Save as PDF' in the print dialog to download.");
+        } catch {
+          showToast("error", "Could not open print dialog on this device.");
+        } finally {
+          cleanup();
+        }
+      }, 250);
+    } catch (err) {
+      console.error("PDF export error:", err);
+      showToast("error", "Could not export PDF right now.");
+    }
   };
 
   // Admin: remove a camp pre-registration
