@@ -4,6 +4,7 @@ import {
   FiClock,
   FiDownload,
   FiEdit2,
+  FiGrid,
   FiMapPin,
   FiPhone,
   FiTrash2,
@@ -35,7 +36,8 @@ export default function UpcomingCampBanner({
   lang = "en",
   onOpenPreRegister,
   onOpenEditCamp,
-  onOpenViewRegs
+  onOpenViewRegs,
+  onOpenQrPoster
 }) {
   const data = camp || DEFAULT_UPCOMING_CAMP;
 
@@ -79,6 +81,16 @@ export default function UpcomingCampBanner({
         >
           <FiUserPlus /> {getText(lang, "campPreRegister")}
         </button>
+        {onOpenQrPoster && (
+          <button
+            type="button"
+            className="btn-camp-qr"
+            onClick={onOpenQrPoster}
+            title="Printable Registration QR Poster"
+          >
+            <FiGrid /> {getText(lang, "campQrBtn")}
+          </button>
+        )}
         {isAdmin && onOpenViewRegs && (
           <button
             type="button"

@@ -76,7 +76,8 @@ export default function DonorDirectoryView({
   campRegistrationsCount = 0,
   onOpenCampPreRegister,
   onOpenEditCamp,
-  onOpenViewCampRegs
+  onOpenViewCampRegs,
+  onOpenQrPoster
 }) {
   const hasActiveFilter =
     selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly || Boolean(compatibleForGroup);
@@ -104,6 +105,7 @@ export default function DonorDirectoryView({
           onOpenPreRegister={onOpenCampPreRegister}
           onOpenEditCamp={onOpenEditCamp}
           onOpenViewRegs={onOpenViewCampRegs}
+          onOpenQrPoster={onOpenQrPoster}
         />
       )}
 

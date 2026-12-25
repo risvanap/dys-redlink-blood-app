@@ -198,7 +198,11 @@ export const TRANSLATIONS = {
     starDonor: "Star Donor",
     superHero: "Super Hero",
     historyTitle: "Donation History",
-    historyEmpty: "No donation dates recorded yet."
+    historyEmpty: "No donation dates recorded yet.",
+    campQrBtn: "Camp QR",
+    qrPosterTitle: "Camp Registration QR Poster",
+    qrPosterDesc: "Print for camps & notice boards. Scanning opens the Register Donor page directly.",
+    qrPrint: "Print"
   },
   ml: {
     // Navigation
@@ -399,7 +403,11 @@ export const TRANSLATIONS = {
     starDonor: "സ്റ്റാർ ഡോണർ",
     superHero: "സൂപ്പർ ഹീറോ",
     historyTitle: "രക്തദാന ചരിത്രം",
-    historyEmpty: "രക്തദാന തീയതികൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല."
+    historyEmpty: "രക്തദാന തീയതികൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.",
+    campQrBtn: "ക്യാമ്പ് QR",
+    qrPosterTitle: "ക്യാമ്പ് രജിസ്ട്രേഷൻ QR പോസ്റ്റർ",
+    qrPosterDesc: "ക്യാമ്പുകളിലും നോട്ടീസ് ബോർഡിലും പ്രിന്റ് ചെയ്ത് വെക്കാം. സ്കാൻ ചെയ്താൽ നേരിട്ട് രജിസ്റ്റർ ചെയ്യാം.",
+    qrPrint: "പ്രിന്റ്"
   }
 };
 

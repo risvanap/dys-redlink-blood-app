@@ -60,6 +60,7 @@ import {
 import ThankYouCardModal from "./components/ThankYouCardModal";
 import SosPosterModal from "./components/SosPosterModal";
 import DonationHistoryModal from "./components/DonationHistoryModal";
+import QrPosterModal from "./components/QrPosterModal";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -94,13 +95,21 @@ function App() {
   // Compatible blood group filter triggered from SOS card
   const [compatibleForGroup, setCompatibleForGroup] = useState(null);
 
-  // Shareable Thank You Donor Card, SOS Poster & Donation History modals
+  // Shareable Thank You Donor Card, SOS Poster, Donation History & QR Poster modals
   const [thankYouDonor, setThankYouDonor] = useState(null);
   const [sosPosterReq, setSosPosterReq] = useState(null);
   const [historyDonor, setHistoryDonor] = useState(null);
+  const [isQrPosterOpen, setIsQrPosterOpen] = useState(false);
 
-  // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
-  const [activeTab, setActiveTab] = useState("find");
+  // Active tab: read ?tab= from URL so scanned QR codes open Register directly
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const param = new URLSearchParams(window.location.search).get("tab");
+      const allowed = ["find", "sos", "register", "blood-banks", "compatibility", "guide", "gallery"];
+      if (param && allowed.includes(param)) return param;
+    } catch {}
+    return "find";
+  });
 
   // Desktop view mode: 'grid' | 'table'
   const [viewMode, setViewMode] = useState("grid");
@@ -1138,6 +1147,7 @@ function App() {
             onOpenCampPreRegister={() => setIsCampPreRegOpen(true)}
             onOpenEditCamp={() => setIsEditCampOpen(true)}
             onOpenViewCampRegs={() => setIsCampRegsOpen(true)}
+            onOpenQrPoster={() => setIsQrPosterOpen(true)}
           />
         );
 
@@ -1369,6 +1379,14 @@ function App() {
         donor={historyDonor}
         lang={lang}
         onClose={() => setHistoryDonor(null)}
+      />
+
+      <QrPosterModal
+        isOpen={isQrPosterOpen}
+        isMobile={isMobile}
+        camp={upcomingCamp}
+        lang={lang}
+        onClose={() => setIsQrPosterOpen(false)}
       />
 
       {/* Toast Notifications */}

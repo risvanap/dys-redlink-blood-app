@@ -4877,6 +4877,53 @@
   font-size: 0.78rem;
 }
 
+/* --- Camp Registration QR Poster --- */
+.btn-camp-qr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-camp-qr:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.qr-actions-row {
+  flex-wrap: wrap;
+}
+
+.btn-qr-print {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-qr-print:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .btn-thankyou-wa {
   flex: 1;
   padding: 12px;

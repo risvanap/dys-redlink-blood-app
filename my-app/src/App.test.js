@@ -193,11 +193,16 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /^Reset$/i }));
     expect(screen.getByText("Arjun Menon")).toBeInTheDocument();
 
-    // Upcoming Blood Camp Banner & Pre-Register modal
+    // Upcoming Blood Camp Banner, Pre-Register modal & Camp QR Poster modal
     expect(screen.getByText(/UPCOMING BLOOD CAMP/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Pre-Register/i }));
     expect(screen.getByText(/Camp Pre-Registration/i)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Close camp registration modal/i));
+
+    fireEvent.click(screen.getByRole("button", { name: /Camp QR/i }));
+    expect(screen.getByText(/Camp Registration QR Poster/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Print/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close QR poster modal/i));
 
     // PWA Install App button & EN <-> Malayalam Language Toggle
     expect(screen.getByRole("button", { name: /Install App/i })).toBeInTheDocument();
