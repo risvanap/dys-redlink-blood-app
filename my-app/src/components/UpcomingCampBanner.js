@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import {
   FiCalendar,
   FiClock,
+  FiDownload,
   FiEdit2,
   FiMapPin,
+  FiPhone,
+  FiTrash2,
   FiUserPlus,
   FiUsers,
   FiX
 } from "react-icons/fi";
-import { BLOOD_GROUPS } from "../data/bloodData";
+import { BLOOD_GROUPS, normalizePhone10 } from "../data/bloodData";
 import { getText } from "../data/translations";
 
 export const DEFAULT_UPCOMING_CAMP = {
@@ -31,7 +34,8 @@ export default function UpcomingCampBanner({
   isAdmin = false,
   lang = "en",
   onOpenPreRegister,
-  onOpenEditCamp
+  onOpenEditCamp,
+  onOpenViewRegs
 }) {
   const data = camp || DEFAULT_UPCOMING_CAMP;
 
@@ -75,6 +79,15 @@ export default function UpcomingCampBanner({
         >
           <FiUserPlus /> {getText(lang, "campPreRegister")}
         </button>
+        {isAdmin && onOpenViewRegs && (
+          <button
+            type="button"
+            className="btn-camp-list"
+            onClick={onOpenViewRegs}
+          >
+            <FiUsers /> {getText(lang, "campRegsBtn")} ({registrationsCount})
+          </button>
+        )}
         {isAdmin && onOpenEditCamp && (
           <button
             type="button"
@@ -366,6 +379,126 @@ export function EditCampModal({
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+export function CampRegistrationsModal({
+  isOpen,
+  isMobile,
+  registrations = [],
+  camp,
+  lang = "en",
+  onClose,
+  onExportCsv,
+  onDeleteReg
+}) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const data = camp || DEFAULT_UPCOMING_CAMP;
+
+  return (
+    <div
+      className={`modal-overlay ${isMobile ? "modal-overlay--sheet" : ""}`}
+      onClick={onClose}
+    >
+      <div
+        className={`modal-dialog ${isMobile ? "modal-sheet" : "modal-dialog--wide"}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="camp-regs-title"
+      >
+        {isMobile && <div className="sheet-drag-handle" aria-hidden="true" />}
+
+        <div className="modal-top-bar">
+          <div className="modal-icon-wrap modal-icon-wrap--admin">
+            <FiUsers />
+          </div>
+          <button
+            type="button"
+            className="modal-close-x"
+            onClick={onClose}
+            aria-label="Close camp registrations modal"
+          >
+            <FiX />
+          </button>
+        </div>
+
+        <div className="camp-regs-header-row">
+          <div>
+            <h3 id="camp-regs-title" className="modal-title">
+              {getText(lang, "campRegsTitle")} ({registrations.length})
+            </h3>
+            <p className="modal-desc" style={{ marginBottom: 0 }}>
+              {data.title} • {data.date}
+            </p>
+          </div>
+          {registrations.length > 0 && onExportCsv && (
+            <button type="button" className="btn-csv-export" onClick={onExportCsv}>
+              <FiDownload /> {getText(lang, "campRegsExport")}
+            </button>
+          )}
+        </div>
+
+        <div className="camp-regs-list-wrap">
+          {registrations.length === 0 ? (
+            <p className="camp-regs-empty">{getText(lang, "campRegsEmpty")}</p>
+          ) : (
+            <div className="camp-regs-list">
+              {registrations.map((reg) => {
+                const phone = normalizePhone10(reg.phone);
+                return (
+                  <div key={reg.id} className="camp-reg-item">
+                    <div className="camp-reg-left">
+                      <span className="table-blood-pill">{reg.bloodGroup || "?"}</span>
+                      <div>
+                        <strong className="camp-reg-name">{reg.name}</strong>
+                        <div className="camp-reg-meta">
+                          <a href={`tel:${phone}`}>
+                            <FiPhone /> +91 {phone}
+                          </a>
+                          {reg.slot && (
+                            <span>
+                              <FiClock /> {reg.slot}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {onDeleteReg && (
+                      <button
+                        type="button"
+                        className="donor-card-menu-btn"
+                        onClick={() => onDeleteReg(reg)}
+                        title={getText(lang, "campRegsRemove")}
+                        aria-label={`Remove ${reg.name}`}
+                      >
+                        <FiTrash2 />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="modal-actions" style={{ marginTop: "14px" }}>
+          <button type="button" className="btn-modal-cancel" onClick={onClose}>
+            {getText(lang, "campCancel")}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
 import { FiUserPlus, FiUsers, FiPhone, FiMapPin, FiShield, FiCheckCircle, FiCalendar } from "react-icons/fi";
 import { BLOOD_GROUPS, POPULAR_LOCATIONS, getTodayDateString } from "../data/bloodData";
+import { getText } from "../data/translations";
 
 export default function RegisterDonorView({
   isMobile,
+  lang = "en",
   name,
   setName,
   phone,
@@ -24,17 +26,15 @@ export default function RegisterDonorView({
         <div className="reg-icon-badge">
           <FiUserPlus />
         </div>
-        <h2 className="reg-title">Register as a Life Saver</h2>
-        <p className="reg-subtitle">
-          Your registration can help save a life in medical emergencies. Fill in your details below.
-        </p>
+        <h2 className="reg-title">{getText(lang, "regTitle")}</h2>
+        <p className="reg-subtitle">{getText(lang, "regSubtitle")}</p>
       </div>
 
       <form onSubmit={onSubmit} className="form-body">
         {/* Visual Blood Group Selector Grid */}
         <div>
           <label className="form-group-label">
-            Select Your Blood Group <span>*</span>
+            {getText(lang, "regBloodLabel")} <span>*</span>
           </label>
           <div className="blood-selector-grid">
             {BLOOD_GROUPS.map((bg) => (
@@ -57,7 +57,7 @@ export default function RegisterDonorView({
         <div className="form-inputs-grid">
           <div className="input-field-wrap">
             <label className="form-group-label">
-              Full Name <span>*</span>
+              {getText(lang, "regNameLabel")} <span>*</span>
             </label>
             <div className="input-with-icon">
               <FiUsers className="field-icon" />
@@ -73,7 +73,7 @@ export default function RegisterDonorView({
 
           <div className="input-field-wrap">
             <label className="form-group-label">
-              Phone Number <span>*</span>
+              {getText(lang, "regPhoneLabel")} <span>*</span>
             </label>
             <div className="input-with-icon">
               <FiPhone className="field-icon" />
@@ -93,7 +93,7 @@ export default function RegisterDonorView({
         {/* City / Place Input */}
         <div className="input-field-wrap">
           <label className="form-group-label">
-            City / Location <span>*</span>
+            {getText(lang, "regPlaceLabel")} <span>*</span>
           </label>
           <div className="input-with-icon">
             <FiMapPin className="field-icon" />
@@ -108,7 +108,7 @@ export default function RegisterDonorView({
 
           {/* Popular Location Quick Tags */}
           <div className="quick-places-row">
-            <span className="quick-places-label">Quick select:</span>
+            <span className="quick-places-label">{getText(lang, "regQuickSelect")}</span>
             {POPULAR_LOCATIONS.map((loc) => (
               <button
                 type="button"
@@ -125,7 +125,8 @@ export default function RegisterDonorView({
         {/* Optional Last Donated Date (90-day eligibility tracking) */}
         <div className="input-field-wrap">
           <label className="form-group-label">
-            Last Donated Date <span className="optional-label">(Optional)</span>
+            {getText(lang, "regLastDonatedLabel")}{" "}
+            <span className="optional-label">{getText(lang, "regOptional")}</span>
           </label>
           <div className="input-with-icon">
             <FiCalendar className="field-icon" />
@@ -136,9 +137,7 @@ export default function RegisterDonorView({
               onChange={(e) => setLastDonatedDate(e.target.value)}
             />
           </div>
-          <p className="field-hint-text">
-            If donated within the last 90 days, your card will automatically show &ldquo;Resting&rdquo; until eligible again.
-          </p>
+          <p className="field-hint-text">{getText(lang, "regLastDonatedHint")}</p>
         </div>
 
         {/* Consent Checkbox */}
@@ -148,18 +147,16 @@ export default function RegisterDonorView({
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
           />
-          <span className="consent-text">
-            I agree to be listed in the public directory and contacted by patients or hospitals in emergencies.
-          </span>
+          <span className="consent-text">{getText(lang, "regConsent")}</span>
         </label>
 
         {/* Submit Button */}
         <button type="submit" className="btn-submit-register" disabled={isSubmitting}>
           {isSubmitting ? (
-            "Registering Donor..."
+            getText(lang, "regSubmitting")
           ) : (
             <>
-              <FiShield /> Complete Registration
+              <FiShield /> {getText(lang, "regSubmit")}
             </>
           )}
         </button>
@@ -178,7 +175,7 @@ export default function RegisterDonorView({
 
       <aside className="register-preview-panel">
         <div className="preview-card-shell">
-          <div className="preview-eyebrow">LIVE DONOR CARD PREVIEW</div>
+          <div className="preview-eyebrow">{getText(lang, "regPreviewLabel")}</div>
           <div className="donor-card donor-card--preview">
             <div className="donor-card-top">
               <div className="donor-blood-badge">{blood || "?"}</div>
@@ -202,11 +199,11 @@ export default function RegisterDonorView({
         </div>
 
         <div className="preview-tips-card">
-          <h4>Before You Register</h4>
+          <h4>{getText(lang, "regBeforeTitle")}</h4>
           <ul>
-            <li>Age between 18 – 65 years & weight ≥ 50 kg</li>
-            <li>Minimum 90 days since last whole blood donation</li>
-            <li>Your phone is used solely for urgent blood requests</li>
+            <li>{getText(lang, "regTip1")}</li>
+            <li>{getText(lang, "regTip2")}</li>
+            <li>{getText(lang, "regTip3")}</li>
           </ul>
         </div>
       </aside>

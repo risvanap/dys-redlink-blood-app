@@ -1,9 +1,11 @@
 import { FiSearch, FiPhone, FiMapPin, FiClock, FiNavigation, FiX } from "react-icons/fi";
 import { FaHeartbeat, FaHospital } from "react-icons/fa";
 import { DISTRICTS, EMERGENCY_HELPLINES } from "../data/bloodData";
+import { getText } from "../data/translations";
 
 export default function BloodBanksView({
   isMobile,
+  lang = "en",
   filteredHospitals,
   selectedDistrict,
   setSelectedDistrict,
@@ -16,7 +18,7 @@ export default function BloodBanksView({
       <div className="emergency-helplines-card">
         <div className="helplines-header">
           <FaHeartbeat className="icon-emergency pulse-heart" />
-          <h3>24/7 Emergency Blood Helplines</h3>
+          <h3>{getText(lang, "helplinesTitle")}</h3>
         </div>
         <div className="helplines-grid">
           {EMERGENCY_HELPLINES.map((item) => (
@@ -26,7 +28,7 @@ export default function BloodBanksView({
                 <p>{item.subtitle}</p>
               </div>
               <a href={`tel:${item.phone}`} className="btn-helpline-call">
-                <FiPhone /> Call {item.phone}
+                <FiPhone /> {getText(lang, "call")} {item.phone}
               </a>
             </div>
           ))}
@@ -43,8 +45,8 @@ export default function BloodBanksView({
               className="search-input-field"
               placeholder={
                 isMobile
-                  ? "Search hospital, city, or Platelets/SDP..."
-                  : "Search blood banks by hospital name, city, or component (e.g. Platelets, SDP)..."
+                  ? getText(lang, "banksSearchMobile")
+                  : getText(lang, "banksSearchDesktop")
               }
               value={bankSearchQuery}
               onChange={(e) => setBankSearchQuery(e.target.value)}
@@ -67,7 +69,7 @@ export default function BloodBanksView({
         <div className="blood-chips-row">
           {!isMobile && (
             <span className="chips-label">
-              <FiMapPin /> District:
+              <FiMapPin /> {getText(lang, "banksDistrictLabel")}
             </span>
           )}
           {DISTRICTS.map((d) => (
@@ -86,9 +88,12 @@ export default function BloodBanksView({
       {/* Results Status Bar */}
       <div className="results-status-bar">
         <span className="results-count-text">
-          Showing <strong>{filteredHospitals.length}</strong> blood centre{filteredHospitals.length === 1 ? "" : "s"}
-          {selectedDistrict !== "All Districts" && ` in ${selectedDistrict}`}
-          {bankSearchQuery && ` matching "${bankSearchQuery}"`}
+          {getText(lang, "banksShowing")} <strong>{filteredHospitals.length}</strong>{" "}
+          {filteredHospitals.length === 1
+            ? getText(lang, "banksCentre")
+            : getText(lang, "banksCentres")}
+          {selectedDistrict !== "All Districts" && ` • ${selectedDistrict}`}
+          {bankSearchQuery && ` "${bankSearchQuery}"`}
         </span>
 
         {(selectedDistrict !== "All Districts" || bankSearchQuery) && (
@@ -100,7 +105,7 @@ export default function BloodBanksView({
               setBankSearchQuery("");
             }}
           >
-            Reset Filters
+            {getText(lang, "banksResetFilters")}
           </button>
         )}
       </div>
@@ -135,7 +140,7 @@ export default function BloodBanksView({
               </div>
 
               <div>
-                <div className="components-label">Components Available:</div>
+                <div className="components-label">{getText(lang, "banksComponents")}</div>
                 <div className="components-list">
                   {h.components.map((comp, i) => (
                     <span key={i} className="component-chip">
@@ -148,7 +153,7 @@ export default function BloodBanksView({
 
             <div className="bank-actions-row">
               <a href={`tel:${h.phone}`} className="btn-bank-call">
-                <FiPhone /> Call {h.phone}
+                <FiPhone /> {getText(lang, "call")} {h.phone}
               </a>
 
               <a
@@ -160,7 +165,7 @@ export default function BloodBanksView({
                 className="btn-bank-map"
                 title="Open in Google Maps"
               >
-                <FiNavigation /> Directions
+                <FiNavigation /> {getText(lang, "banksDirections")}
               </a>
             </div>
           </article>
@@ -171,10 +176,8 @@ export default function BloodBanksView({
             <div className="empty-icon-wrap">
               <FaHospital />
             </div>
-            <h3 className="empty-title">No Blood Banks Found</h3>
-            <p className="empty-subtitle">
-              No hospitals or blood banks match your current search criteria. Try selecting "All Districts" or clearing the search keyword.
-            </p>
+            <h3 className="empty-title">{getText(lang, "banksEmptyTitle")}</h3>
+            <p className="empty-subtitle">{getText(lang, "banksEmptyDesc")}</p>
             <button
               type="button"
               className="btn-empty-action"
@@ -183,7 +186,7 @@ export default function BloodBanksView({
                 setBankSearchQuery("");
               }}
             >
-              Reset Directory Filters
+              {getText(lang, "banksResetDirectory")}
             </button>
           </div>
         )}

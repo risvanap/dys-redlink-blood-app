@@ -26,7 +26,8 @@ import {
   computeSosExpiryIso,
   isSosExpired,
   normalizePhone10,
-  getDonorEligibility
+  getDonorEligibility,
+  getCompatibleDonors
 } from "./data/bloodData";
 import { useViewport } from "./hooks/useViewport";
 import DesktopLayout from "./layouts/DesktopLayout";
@@ -50,7 +51,8 @@ import CampGalleryView, { GalleryLightbox } from "./components/CampGalleryView";
 import {
   DEFAULT_UPCOMING_CAMP,
   CampPreRegisterModal,
-  EditCampModal
+  EditCampModal,
+  CampRegistrationsModal
 } from "./components/UpcomingCampBanner";
 
 function App() {
@@ -79,8 +81,12 @@ function App() {
   const [campRegistrations, setCampRegistrations] = useState([]);
   const [isCampPreRegOpen, setIsCampPreRegOpen] = useState(false);
   const [isEditCampOpen, setIsEditCampOpen] = useState(false);
+  const [isCampRegsOpen, setIsCampRegsOpen] = useState(false);
   const [isSubmittingCampReg, setIsSubmittingCampReg] = useState(false);
   const [isSavingCamp, setIsSavingCamp] = useState(false);
+
+  // Compatible blood group filter triggered from SOS card
+  const [compatibleForGroup, setCompatibleForGroup] = useState(null);
 
   // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
   const [activeTab, setActiveTab] = useState("find");
@@ -591,12 +597,73 @@ function App() {
     return counts;
   }, [donors]);
 
+  // Admin: export camp pre-registrations CSV
+  const handleExportCampRegsCsv = () => {
+    if (!isAdmin || !campRegistrations.length) return;
+    const escapeCsv = (val) => {
+      const s = String(val ?? "");
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = ["Sl No", "Name", "Blood Group", "Phone", "Time Slot", "Registered At"];
+    const rows = campRegistrations.map((r, i) => [
+      i + 1,
+      r.name || "",
+      r.bloodGroup || "",
+      normalizePhone10(r.phone),
+      r.slot || "",
+      r.createdAt || ""
+    ]);
+    const csvContent =
+      "\uFEFF" +
+      [headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `dys-redlink-camp-registrations-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast("success", `Exported ${campRegistrations.length} camp registration(s)!`);
+  };
+
+  // Admin: remove a camp pre-registration
+  const handleDeleteCampReg = async (reg) => {
+    if (!isAdmin || !reg?.id) return;
+    try {
+      await deleteDoc(doc(db, "camp_registrations", reg.id));
+      setCampRegistrations((prev) => prev.filter((item) => item.id !== reg.id));
+      showToast("info", `Removed pre-registration for ${reg.name}.`);
+    } catch (err) {
+      console.error("Delete camp reg error:", err);
+      showToast("error", "Could not remove pre-registration.");
+    }
+  };
+
+  // Jump from SOS card to compatible donors in directory
+  const handleFindCompatibleFromSos = (recipientGroup) => {
+    const groups = getCompatibleDonors(recipientGroup);
+    setCompatibleForGroup(recipientGroup);
+    setSelectedBlood("ALL");
+    setSearchQuery("");
+    setActiveTab("find");
+    showToast(
+      "info",
+      `Showing compatible donors for ${recipientGroup}: ${groups.join(", ")}`
+    );
+  };
+
   // Filter and sort donors
   const filteredDonors = useMemo(() => {
+    const compatGroups = compatibleForGroup ? getCompatibleDonors(compatibleForGroup) : null;
     let result = donors.filter((d) => {
-      const matchesBlood =
-        selectedBlood === "ALL" ||
-        (d.blood && d.blood.toUpperCase() === selectedBlood.toUpperCase());
+      const donorBg = (d.blood || "").toUpperCase();
+      const matchesBlood = compatGroups
+        ? compatGroups.includes(donorBg)
+        : selectedBlood === "ALL" || donorBg === selectedBlood.toUpperCase();
       const query = searchQuery.trim().toLowerCase();
       const matchesQuery =
         !query ||
@@ -641,7 +708,7 @@ function App() {
     }
 
     return result;
-  }, [donors, selectedBlood, searchQuery, userLocation, sortBy, availableOnly, nowMs]);
+  }, [donors, selectedBlood, compatibleForGroup, searchQuery, userLocation, sortBy, availableOnly, nowMs]);
 
   // Filter hospitals and certified blood banks
   const filteredHospitals = useMemo(() => {
@@ -997,10 +1064,13 @@ function App() {
             onOpenPhoto={(idx) => setLightboxIndex(idx)}
             onOpenGallery={() => setActiveTab(isMobile ? "guide" : "gallery")}
             lang={lang}
+            compatibleForGroup={compatibleForGroup}
+            setCompatibleForGroup={setCompatibleForGroup}
             upcomingCamp={upcomingCamp}
             campRegistrationsCount={campRegistrations.length}
             onOpenCampPreRegister={() => setIsCampPreRegOpen(true)}
             onOpenEditCamp={() => setIsEditCampOpen(true)}
+            onOpenViewCampRegs={() => setIsCampRegsOpen(true)}
           />
         );
 
@@ -1011,10 +1081,12 @@ function App() {
             sosRequests={displaySosRequests}
             nowMs={nowMs}
             isAdmin={isAdmin}
+            lang={lang}
             onOpenSosModal={openCreateSosModal}
             onShareSos={handleShareSos}
             onEditSos={openEditSosModal}
             onResolveSos={handleResolveSos}
+            onFindCompatible={handleFindCompatibleFromSos}
           />
         );
 
@@ -1022,6 +1094,7 @@ function App() {
         return (
           <RegisterDonorView
             isMobile={isMobile}
+            lang={lang}
             name={name}
             setName={setName}
             phone={phone}
@@ -1043,6 +1116,7 @@ function App() {
         return (
           <BloodBanksView
             isMobile={isMobile}
+            lang={lang}
             filteredHospitals={filteredHospitals}
             selectedDistrict={selectedDistrict}
             setSelectedDistrict={setSelectedDistrict}
@@ -1053,19 +1127,19 @@ function App() {
 
       case "gallery":
         return isMobile ? (
-          <MobileGuideHub onOpenPhoto={(idx) => setLightboxIndex(idx)} />
+          <MobileGuideHub onOpenPhoto={(idx) => setLightboxIndex(idx)} lang={lang} />
         ) : (
           <CampGalleryView isMobile={false} onOpenPhoto={(idx) => setLightboxIndex(idx)} />
         );
 
       case "compatibility":
-        return <CompatibilitySection isMobile={isMobile} />;
+        return <CompatibilitySection isMobile={isMobile} lang={lang} />;
 
       case "guide":
         return isMobile ? (
-          <MobileGuideHub onOpenPhoto={(idx) => setLightboxIndex(idx)} />
+          <MobileGuideHub onOpenPhoto={(idx) => setLightboxIndex(idx)} lang={lang} />
         ) : (
-          <ChecklistSection />
+          <ChecklistSection lang={lang} />
         );
 
       default:
@@ -1120,6 +1194,7 @@ function App() {
           onShareSos={handleShareSos}
           onEditSos={openEditSosModal}
           onResolveSos={handleResolveSos}
+          onFindCompatible={handleFindCompatibleFromSos}
         >
           {renderActiveView()}
         </DesktopLayout>
@@ -1189,6 +1264,17 @@ function App() {
         isSaving={isSavingCamp}
         onClose={() => setIsEditCampOpen(false)}
         onSubmit={handleSaveCampDetails}
+      />
+
+      <CampRegistrationsModal
+        isOpen={isCampRegsOpen}
+        isMobile={isMobile}
+        registrations={campRegistrations}
+        camp={upcomingCamp}
+        lang={lang}
+        onClose={() => setIsCampRegsOpen(false)}
+        onExportCsv={handleExportCampRegsCsv}
+        onDeleteReg={handleDeleteCampReg}
       />
 
       {/* Toast Notifications */}

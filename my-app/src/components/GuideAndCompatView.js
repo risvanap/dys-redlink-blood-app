@@ -1,20 +1,19 @@
 import { useState } from "react";
 import { FiAward, FiDroplet, FiCheckCircle, FiUsers, FiHeart, FiShield } from "react-icons/fi";
 import { COMPATIBILITY_DATA, BLOOD_GROUPS } from "../data/bloodData";
+import { getText } from "../data/translations";
 import CampGalleryView from "./CampGalleryView";
 
-export function CompatibilitySection({ isMobile }) {
+export function CompatibilitySection({ isMobile, lang = "en" }) {
   const [selectedGroup, setSelectedGroup] = useState(null);
   const activeRow = COMPATIBILITY_DATA.find((r) => r.group === selectedGroup);
 
   return (
     <div className="guide-card">
       <h3 className="guide-card-title">
-        <FiDroplet style={{ color: "var(--primary)" }} /> Blood Type Compatibility Guide
+        <FiDroplet style={{ color: "var(--primary)" }} /> {getText(lang, "compatTitle")}
       </h3>
-      <p className="guide-card-desc">
-        Select any blood group below to inspect donor and recipient compatibility instantly.
-      </p>
+      <p className="guide-card-desc">{getText(lang, "compatDesc")}</p>
 
       {/* Interactive Quick Selector */}
       <div className="compat-quick-picker">
@@ -33,16 +32,16 @@ export function CompatibilitySection({ isMobile }) {
       {activeRow && (
         <div className="compat-highlight-banner">
           <div>
-            <span className="compat-highlight-label">Selected Group:</span>
+            <span className="compat-highlight-label">{getText(lang, "compatSelectedGroup")}</span>
             <strong className="compat-highlight-group">{activeRow.group}</strong>
           </div>
           <div className="compat-highlight-cols">
             <div>
-              <small>Can Donate To</small>
+              <small>{getText(lang, "compatCanDonateTo")}</small>
               <p>{activeRow.canGive}</p>
             </div>
             <div>
-              <small>Can Receive From</small>
+              <small>{getText(lang, "compatCanReceiveFrom")}</small>
               <p>{activeRow.canReceive}</p>
             </div>
           </div>
@@ -66,15 +65,15 @@ export function CompatibilitySection({ isMobile }) {
                 </span>
                 <span className="compat-role-tag">
                   {row.group === "O-"
-                    ? "Universal Donor"
+                    ? getText(lang, "compatUniversalDonor")
                     : row.group === "AB+"
-                    ? "Universal Recipient"
-                    : "Standard Match"}
+                    ? getText(lang, "compatUniversalRecipient")
+                    : getText(lang, "compatStandardMatch")}
                 </span>
               </div>
               <div className="compat-mobile-rows">
                 <div>
-                  <span className="compat-sub-label">Gives to:</span>
+                  <span className="compat-sub-label">{getText(lang, "compatGivesTo")}</span>
                   <div>
                     {row.canGive.split(", ").map((item, i) => (
                       <span key={i} className="compat-pill">
@@ -84,7 +83,7 @@ export function CompatibilitySection({ isMobile }) {
                   </div>
                 </div>
                 <div>
-                  <span className="compat-sub-label">Receives from:</span>
+                  <span className="compat-sub-label">{getText(lang, "compatReceivesFrom")}</span>
                   <div>
                     {row.canReceive.split(", ").map((item, i) => (
                       <span key={i} className="compat-pill">
@@ -102,10 +101,10 @@ export function CompatibilitySection({ isMobile }) {
           <table className="matrix-table">
             <thead>
               <tr>
-                <th>Blood Group</th>
-                <th>Can Donate To (Give)</th>
-                <th>Can Receive Blood From</th>
-                <th>Special Category</th>
+                <th>{getText(lang, "compatColGroup")}</th>
+                <th>{getText(lang, "compatColGive")}</th>
+                <th>{getText(lang, "compatColReceive")}</th>
+                <th>{getText(lang, "compatColCategory")}</th>
               </tr>
             </thead>
             <tbody>
@@ -138,9 +137,9 @@ export function CompatibilitySection({ isMobile }) {
                     ))}
                   </td>
                   <td>
-                    {row.group === "O-" && <strong>Universal Donor</strong>}
-                    {row.group === "AB+" && <strong>Universal Recipient</strong>}
-                    {row.group !== "O-" && row.group !== "AB+" && "Standard Match"}
+                    {row.group === "O-" && <strong>{getText(lang, "compatUniversalDonor")}</strong>}
+                    {row.group === "AB+" && <strong>{getText(lang, "compatUniversalRecipient")}</strong>}
+                    {row.group !== "O-" && row.group !== "AB+" && getText(lang, "compatStandardMatch")}
                   </td>
                 </tr>
               ))}
@@ -152,15 +151,13 @@ export function CompatibilitySection({ isMobile }) {
   );
 }
 
-export function ChecklistSection() {
+export function ChecklistSection({ lang = "en" }) {
   return (
     <div className="guide-card">
       <h3 className="guide-card-title">
-        <FiCheckCircle style={{ color: "var(--accent-success)" }} /> Blood Donation Eligibility Criteria
+        <FiCheckCircle style={{ color: "var(--accent-success)" }} /> {getText(lang, "checklistTitle")}
       </h3>
-      <p className="guide-card-desc">
-        Before donating blood, please review the standard medical checklist below to ensure safety for both the donor and recipient.
-      </p>
+      <p className="guide-card-desc">{getText(lang, "checklistDesc")}</p>
 
       <div className="checklist-grid">
         <div className="checklist-item-card">
@@ -168,8 +165,8 @@ export function ChecklistSection() {
             <FiUsers />
           </div>
           <div className="checklist-content">
-            <h4>Age & Weight</h4>
-            <p>Must be between 18 to 65 years old and have a minimum body weight of 50 kg (110 lbs).</p>
+            <h4>{getText(lang, "checkAgeTitle")}</h4>
+            <p>{getText(lang, "checkAgeDesc")}</p>
           </div>
         </div>
 
@@ -178,10 +175,8 @@ export function ChecklistSection() {
             <FiHeart />
           </div>
           <div className="checklist-content">
-            <h4>Health & Vitals</h4>
-            <p>
-              Hemoglobin level should be at least 12.5 g/dL. Normal blood pressure and temperature required.
-            </p>
+            <h4>{getText(lang, "checkHealthTitle")}</h4>
+            <p>{getText(lang, "checkHealthDesc")}</p>
           </div>
         </div>
 
@@ -190,10 +185,8 @@ export function ChecklistSection() {
             <FiShield />
           </div>
           <div className="checklist-content">
-            <h4>Interval Between Donations</h4>
-            <p>
-              At least 3 months (90 days) for men and 4 months (120 days) for women between whole blood donations.
-            </p>
+            <h4>{getText(lang, "checkIntervalTitle")}</h4>
+            <p>{getText(lang, "checkIntervalDesc")}</p>
           </div>
         </div>
 
@@ -202,10 +195,8 @@ export function ChecklistSection() {
             <FiDroplet />
           </div>
           <div className="checklist-content">
-            <h4>Pre-Donation Care</h4>
-            <p>
-              Drink plenty of fluids (500ml of water), eat a wholesome low-fat meal, and avoid smoking/alcohol 24 hours prior.
-            </p>
+            <h4>{getText(lang, "checkCareTitle")}</h4>
+            <p>{getText(lang, "checkCareDesc")}</p>
           </div>
         </div>
       </div>
@@ -213,7 +204,7 @@ export function ChecklistSection() {
   );
 }
 
-export function MobileGuideHub({ onOpenPhoto }) {
+export function MobileGuideHub({ onOpenPhoto, lang = "en" }) {
   const [subTab, setSubTab] = useState("compatibility");
 
   return (
@@ -224,26 +215,26 @@ export function MobileGuideHub({ onOpenPhoto }) {
           className={`segmented-pill-btn ${subTab === "compatibility" ? "active" : ""}`}
           onClick={() => setSubTab("compatibility")}
         >
-          <FiDroplet /> Compatibility
+          <FiDroplet /> {getText(lang, "tabCompat")}
         </button>
         <button
           type="button"
           className={`segmented-pill-btn ${subTab === "checklist" ? "active" : ""}`}
           onClick={() => setSubTab("checklist")}
         >
-          <FiCheckCircle /> Checklist
+          <FiCheckCircle /> {getText(lang, "tabChecklist")}
         </button>
         <button
           type="button"
           className={`segmented-pill-btn ${subTab === "camp" ? "active" : ""}`}
           onClick={() => setSubTab("camp")}
         >
-          <FiAward /> Camp Photos
+          <FiAward /> {getText(lang, "tabCampPhotos")}
         </button>
       </div>
 
-      {subTab === "compatibility" && <CompatibilitySection isMobile={true} />}
-      {subTab === "checklist" && <ChecklistSection />}
+      {subTab === "compatibility" && <CompatibilitySection isMobile={true} lang={lang} />}
+      {subTab === "checklist" && <ChecklistSection lang={lang} />}
       {subTab === "camp" && <CampGalleryView isMobile={true} onOpenPhoto={onOpenPhoto} />}
     </section>
   );

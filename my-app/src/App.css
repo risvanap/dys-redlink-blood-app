@@ -4478,3 +4478,146 @@
   border: 1px solid var(--primary-subtle-border);
   font-size: 0.9rem;
 }
+
+/* --- Camp Registrations List Modal (Admin) --- */
+.btn-camp-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--accent-success-subtle);
+  color: var(--accent-success);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-dialog--wide {
+  max-width: 560px;
+}
+
+.camp-regs-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.camp-regs-list-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  padding: 10px;
+}
+
+.camp-regs-empty {
+  text-align: center;
+  padding: 24px 12px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.camp-regs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.camp-reg-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.camp-reg-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.camp-reg-name {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.camp-reg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.camp-reg-meta a,
+.camp-reg-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* --- SOS Find Compatible Donors Button & Active Filter Banner --- */
+.btn-sos-compatible {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-call-border);
+  background: var(--accent-call-subtle);
+  color: var(--accent-call);
+  font-family: var(--font-body);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-sos-compatible:hover {
+  background: var(--accent-call);
+  color: #ffffff;
+}
+
+.compat-active-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-call-subtle);
+  border: 1px solid var(--accent-call-border);
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.compat-clear-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-call-border);
+  background: var(--card-bg);
+  color: var(--accent-call);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -53,6 +53,23 @@ export function getCoordsForPlace(placeStr) {
 // Supported Standard Blood Groups
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
+// Compatible donor blood groups for each recipient blood group
+export const COMPATIBLE_DONORS_MAP = {
+  "O-": ["O-"],
+  "O+": ["O+", "O-"],
+  "A-": ["A-", "O-"],
+  "A+": ["A+", "A-", "O+", "O-"],
+  "B-": ["B-", "O-"],
+  "B+": ["B+", "B-", "O+", "O-"],
+  "AB-": ["AB-", "A-", "B-", "O-"],
+  "AB+": ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"]
+};
+
+export function getCompatibleDonors(recipientGroup) {
+  if (!recipientGroup) return [];
+  return COMPATIBLE_DONORS_MAP[recipientGroup.toUpperCase()] || [recipientGroup];
+}
+
 // Bilingual Blood Donation Quotes (English & Malayalam)
 export const BLOOD_DONATION_QUOTES = [
   {

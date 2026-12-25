@@ -19,7 +19,7 @@ import {
   FiDownload
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { BLOOD_GROUPS } from "../data/bloodData";
+import { BLOOD_GROUPS, getCompatibleDonors } from "../data/bloodData";
 import { getText } from "../data/translations";
 import DonorCard from "./DonorCard";
 import { CampSpotlightStrip } from "./CampGalleryView";
@@ -57,16 +57,20 @@ export default function DonorDirectoryView({
   onOpenPhoto,
   onOpenGallery,
   lang = "en",
+  compatibleForGroup = null,
+  setCompatibleForGroup,
   upcomingCamp,
   campRegistrationsCount = 0,
   onOpenCampPreRegister,
-  onOpenEditCamp
+  onOpenEditCamp,
+  onOpenViewCampRegs
 }) {
   const hasActiveFilter =
-    selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly;
+    selectedBlood !== "ALL" || searchQuery || sortBy !== "default" || availableOnly || Boolean(compatibleForGroup);
 
   const resetFilters = () => {
     setSelectedBlood("ALL");
+    setCompatibleForGroup?.(null);
     setSearchQuery("");
     setSortBy("default");
     setAvailableOnly?.(false);
@@ -86,7 +90,24 @@ export default function DonorDirectoryView({
           lang={lang}
           onOpenPreRegister={onOpenCampPreRegister}
           onOpenEditCamp={onOpenEditCamp}
+          onOpenViewRegs={onOpenViewCampRegs}
         />
+      )}
+
+      {compatibleForGroup && (
+        <div className="compat-active-banner">
+          <span>
+            <strong>{getText(lang, "compatibleWith")} {compatibleForGroup}:</strong>{" "}
+            {getCompatibleDonors(compatibleForGroup).join(", ")}
+          </span>
+          <button
+            type="button"
+            className="compat-clear-btn"
+            onClick={() => setCompatibleForGroup?.(null)}
+          >
+            {getText(lang, "clearFilter")}
+          </button>
+        </div>
       )}
 
       {/* Search & Filter Panel */}
@@ -150,8 +171,11 @@ export default function DonorDirectoryView({
 
           <button
             type="button"
-            className={`blood-chip-btn ${selectedBlood === "ALL" ? "active" : ""}`}
-            onClick={() => setSelectedBlood("ALL")}
+            className={`blood-chip-btn ${selectedBlood === "ALL" && !compatibleForGroup ? "active" : ""}`}
+            onClick={() => {
+              setSelectedBlood("ALL");
+              setCompatibleForGroup?.(null);
+            }}
           >
             {getText(lang, "all")} <span className="chip-count">{donors.length}</span>
           </button>
@@ -160,8 +184,11 @@ export default function DonorDirectoryView({
             <button
               type="button"
               key={bg}
-              className={`blood-chip-btn ${selectedBlood === bg ? "active" : ""}`}
-              onClick={() => setSelectedBlood(bg)}
+              className={`blood-chip-btn ${selectedBlood === bg && !compatibleForGroup ? "active" : ""}`}
+              onClick={() => {
+                setSelectedBlood(bg);
+                setCompatibleForGroup?.(null);
+              }}
             >
               {bg} <span className="chip-count">{bloodCounts[bg] || 0}</span>
             </button>

@@ -219,6 +219,15 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(await screen.findByRole("button", { name: /Export CSV/i })).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Edit Camp/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /View List/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /View List/i }));
+    expect(screen.getByText(/Camp Pre-Registrations/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close camp registrations modal/i));
+
+    // SOS card "Find Compatible Donors" filters directory cleanly
+    fireEvent.click(screen.getByRole("button", { name: /Compatible \(O-\)/i }));
+    expect(screen.getByText(/Compatible with O-/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Clear$/i }));
 
     // Switch to Table view on PC
     fireEvent.click(screen.getByRole("button", { name: /Table/i }));
