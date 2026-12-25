@@ -137,7 +137,7 @@ export default function DesktopLayout({
           </div>
         </div>
 
-        <div className="pc-sidebar-footer">
+        <div className={`pc-sidebar-footer ${!showInstallBtn ? "pc-sidebar-footer--installed" : ""}`}>
           {showInstallBtn && onInstallApp && (
             <button
               type="button"

@@ -434,6 +434,10 @@
   grid-column: 1 / -1;
 }
 
+.pc-sidebar-footer--installed .pc-theme-btn {
+  grid-column: 1 / -1;
+}
+
 .pc-admin-btn:hover,
 .pc-theme-btn:hover {
   border-color: var(--primary-subtle-border);
