@@ -1061,7 +1061,8 @@ function App() {
       "Location",
       "Phone",
       "Last Donated Date",
-      "Eligibility",
+      "Total Donations",
+      "Status",
       "Days Remaining",
       "Registered At"
     ];
@@ -1072,7 +1073,12 @@ function App() {
       d.place || "",
       normalizePhone10(d.phone),
       d.lastDonatedDate || "",
-      d.eligibility && !d.eligibility.isAvailable ? "Resting" : "Available Now",
+      getDonationCount(d),
+      d.isUnavailable
+        ? "Unavailable"
+        : d.eligibility && !d.eligibility.isAvailable
+        ? "Resting"
+        : "Available Now",
       d.eligibility ? d.eligibility.daysRemaining : 0,
       d.createdAt || ""
     ]);

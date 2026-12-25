@@ -206,15 +206,43 @@ export default function QrPosterModal({ isOpen, isMobile, camp, lang = "en", onC
     if (!canvas) return;
     try {
       const dataUrl = canvas.toDataURL("image/png");
-      const win = window.open("", "_blank", "width=820,height=1020");
-      if (!win) {
+      const iframe = document.createElement("iframe");
+      iframe.setAttribute("aria-hidden", "true");
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      iframe.style.visibility = "hidden";
+      document.body.appendChild(iframe);
+
+      const docObj = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!docObj) {
+        iframe.remove();
         handleDownload();
         return;
       }
-      win.document.write(
-        `<!doctype html><html><head><title>DYS REDLINK QR Poster</title><style>body{margin:0;display:flex;align-items:center;justify-content:center;background:#fff;}img{max-width:100%;max-height:100vh;height:auto;}@media print{body{margin:0;}img{width:100%;max-height:none;}}</style></head><body><img src="${dataUrl}" onload="window.print()" /></body></html>`
+      docObj.open();
+      docObj.write(
+        `<!doctype html><html><head><title>DYS REDLINK QR Poster</title><style>@page{margin:8mm;}body{margin:0;display:flex;align-items:center;justify-content:center;background:#fff;}img{max-width:100%;max-height:100vh;height:auto;}@media print{body{margin:0;}img{width:100%;max-height:none;}}</style></head><body><img src="${dataUrl}" /></body></html>`
       );
-      win.document.close();
+      docObj.close();
+
+      setTimeout(() => {
+        try {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+        } catch {
+          handleDownload();
+        } finally {
+          setTimeout(() => {
+            try {
+              iframe.remove();
+            } catch {}
+          }, 1500);
+        }
+      }, 250);
     } catch {
       setCanExport(false);
     }
