@@ -4,6 +4,7 @@ import {
   FiClock,
   FiDownload,
   FiEdit2,
+  FiFileText,
   FiGrid,
   FiMapPin,
   FiPhone,
@@ -441,6 +442,7 @@ export function CampRegistrationsModal({
   lang = "en",
   onClose,
   onExportCsv,
+  onExportPdf,
   onDeleteReg
 }) {
   useEffect(() => {
@@ -493,10 +495,19 @@ export function CampRegistrationsModal({
               {data.title} • {data.date}
             </p>
           </div>
-          {registrations.length > 0 && onExportCsv && (
-            <button type="button" className="btn-csv-export" onClick={onExportCsv}>
-              <FiDownload /> {getText(lang, "campRegsExport")}
-            </button>
+          {registrations.length > 0 && (onExportCsv || onExportPdf) && (
+            <div className="camp-regs-export-group">
+              {onExportCsv && (
+                <button type="button" className="btn-csv-export" onClick={onExportCsv}>
+                  <FiDownload /> {getText(lang, "campRegsExport")}
+                </button>
+              )}
+              {onExportPdf && (
+                <button type="button" className="btn-pdf-export" onClick={onExportPdf}>
+                  <FiFileText /> {getText(lang, "campRegsExportPdf")}
+                </button>
+              )}
+            </div>
           )}
         </div>
 

@@ -662,6 +662,104 @@ function App() {
     showToast("success", `Exported ${campRegistrations.length} camp registration(s)!`);
   };
 
+  // Admin: export camp pre-registrations as print-ready PDF (supports Malayalam cleanly)
+  const handleExportCampRegsPdf = () => {
+    if (!isAdmin || !campRegistrations.length) return;
+    const escapeHtml = (val) =>
+      String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const camp = upcomingCamp || DEFAULT_UPCOMING_CAMP;
+    const generatedAt = new Date().toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    const rowsHtml = campRegistrations
+      .map(
+        (r, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td><strong>${escapeHtml(r.name || "")}</strong></td>
+            <td style="text-align:center;"><span class="bg-pill">${escapeHtml(r.bloodGroup || "?")}</span></td>
+            <td>+91 ${escapeHtml(normalizePhone10(r.phone))}</td>
+            <td>${escapeHtml(r.slot || "-")}</td>
+            <td style="width:90px;"></td>
+          </tr>`
+      )
+      .join("");
+
+    const win = window.open("", "_blank", "width=920,height=760");
+    if (!win) {
+      showToast("error", "Popup blocked. Please allow popups to export PDF.");
+      return;
+    }
+    win.document.write(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>DYS REDLINK - Camp Pre-Registrations</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', 'Noto Sans Malayalam', Arial, sans-serif; color: #0f172a; margin: 0; padding: 18px; background: #fff; }
+    .header { border-bottom: 3px solid #be123c; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .brand { color: #be123c; font-size: 20px; font-weight: 900; letter-spacing: 0.02em; }
+    .sub { font-size: 11px; font-weight: 700; color: #475569; margin-top: 2px; }
+    .meta { text-align: right; font-size: 11px; color: #334155; }
+    .camp-box { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px; }
+    .camp-box strong { color: #9f1239; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #0f172a; color: #fff; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+    td { padding: 8px 10px; border-bottom: 1px solid #cbd5e1; vertical-align: middle; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .bg-pill { display: inline-block; background: #fee2e2; color: #be123c; font-weight: 800; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .footer { margin-top: 16px; font-size: 10px; color: #64748b; display: flex; justify-content: space-between; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">DYS REDLINK • BLOOD DONATION ARMY</div>
+      <div class="sub">CAMP PRE-REGISTRATIONS LIST (${campRegistrations.length} REGISTERED)</div>
+    </div>
+    <div class="meta">Generated: ${escapeHtml(generatedAt)}</div>
+  </div>
+  <div class="camp-box">
+    <strong>${escapeHtml(camp.title)}</strong><br/>
+    Date: ${escapeHtml(camp.date)} &nbsp;|&nbsp; Time: ${escapeHtml(camp.time)} &nbsp;|&nbsp; Location: ${escapeHtml(camp.location)}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:48px;text-align:center;">Sl</th>
+        <th>Donor Name</th>
+        <th style="width:90px;text-align:center;">Group</th>
+        <th style="width:130px;">Phone</th>
+        <th style="width:150px;">Time Slot</th>
+        <th style="width:90px;">Sign / Tick</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="footer">
+    <span>DYS REDLINK • Connect • Donate • Save Lives</span>
+    <span>dys-redlink-blood-app.vercel.app</span>
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`);
+    win.document.close();
+    showToast("info", "Opened printable PDF view — choose 'Save as PDF' to download.");
+  };
+
   // Admin: remove a camp pre-registration
   const handleDeleteCampReg = async (reg) => {
     if (!isAdmin || !reg?.id) return;
@@ -1417,6 +1515,7 @@ function App() {
         lang={lang}
         onClose={() => setIsCampRegsOpen(false)}
         onExportCsv={handleExportCampRegsCsv}
+        onExportPdf={handleExportCampRegsPdf}
         onDeleteReg={handleDeleteCampReg}
       />
 
