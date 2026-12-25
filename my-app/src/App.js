@@ -342,7 +342,12 @@ function App() {
       doc(db, "upcoming_camp", "next"),
       (docSnap) => {
         if (docSnap && typeof docSnap.exists === "function" && docSnap.exists()) {
-          setUpcomingCamp({ ...DEFAULT_UPCOMING_CAMP, ...docSnap.data() });
+          const data = docSnap.data();
+          if (data?.isRemoved) {
+            setUpcomingCamp(null);
+          } else {
+            setUpcomingCamp({ ...DEFAULT_UPCOMING_CAMP, ...data });
+          }
         }
       },
       () => {
@@ -425,6 +430,7 @@ function App() {
       supportBy: campData.supportBy?.trim() || "",
       contactPhone: campData.contactPhone?.trim() || "",
       note: campData.note?.trim() || "",
+      isRemoved: false,
       updatedAt: new Date().toISOString()
     };
     try {
@@ -440,6 +446,28 @@ function App() {
         "info",
         "Updated locally. Add 'upcoming_camp' rule in Firestore to sync across devices."
       );
+    } finally {
+      setIsSavingCamp(false);
+    }
+  };
+
+  // Admin: remove/hide upcoming camp details across all devices
+  const handleDeleteCamp = async () => {
+    if (!isAdmin) return;
+    setIsSavingCamp(true);
+    try {
+      await setDoc(doc(db, "upcoming_camp", "next"), {
+        isRemoved: true,
+        updatedAt: new Date().toISOString()
+      });
+      setUpcomingCamp(null);
+      setIsEditCampOpen(false);
+      showToast("info", "Upcoming camp details removed.");
+    } catch (err) {
+      console.warn("Remove camp error:", err);
+      setUpcomingCamp(null);
+      setIsEditCampOpen(false);
+      showToast("info", "Removed locally.");
     } finally {
       setIsSavingCamp(false);
     }
@@ -1544,6 +1572,7 @@ function App() {
         isSaving={isSavingCamp}
         onClose={() => setIsEditCampOpen(false)}
         onSubmit={handleSaveCampDetails}
+        onDeleteCamp={handleDeleteCamp}
       />
 
       <CampRegistrationsModal

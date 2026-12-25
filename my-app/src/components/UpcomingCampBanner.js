@@ -40,7 +40,35 @@ export default function UpcomingCampBanner({
   onOpenViewRegs,
   onOpenQrPoster
 }) {
-  const data = camp || DEFAULT_UPCOMING_CAMP;
+  if (!camp) {
+    if (!isAdmin) return null;
+    return (
+      <section className="camp-banner camp-banner--empty" aria-label="No Upcoming Camp">
+        <div className="camp-banner-content">
+          <div className="camp-banner-eyebrow">
+            <span>{getText(lang, "campEyebrow")}</span>
+          </div>
+          <p className="camp-support-line" style={{ marginTop: 2 }}>
+            {getText(lang, "campNoneText")}
+          </p>
+        </div>
+        <div className="camp-banner-actions">
+          {onOpenEditCamp && (
+            <button type="button" className="btn-camp-register" onClick={onOpenEditCamp}>
+              <FiUserPlus /> {getText(lang, "campAddBtn")}
+            </button>
+          )}
+          {onOpenViewRegs && registrationsCount > 0 && (
+            <button type="button" className="btn-camp-list" onClick={onOpenViewRegs}>
+              <FiUsers /> {getText(lang, "campRegsBtn")} ({registrationsCount})
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  const data = camp;
 
   return (
     <section className="camp-banner" aria-label="Upcoming Blood Donation Camp">
@@ -280,13 +308,16 @@ export function EditCampModal({
   lang = "en",
   isSaving,
   onClose,
-  onSubmit
+  onSubmit,
+  onDeleteCamp
 }) {
   const [form, setForm] = useState(camp || DEFAULT_UPCOMING_CAMP);
+  const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setForm(camp || DEFAULT_UPCOMING_CAMP);
+      setConfirmRemove(false);
     }
   }, [isOpen, camp]);
 
@@ -428,6 +459,43 @@ export function EditCampModal({
               {isSaving ? "Saving..." : getText(lang, "campSave")}
             </button>
           </div>
+
+          {camp && onDeleteCamp && (
+            <div className="camp-remove-zone">
+              {!confirmRemove ? (
+                <button
+                  type="button"
+                  className="btn-camp-remove-trigger"
+                  onClick={() => setConfirmRemove(true)}
+                  disabled={isSaving}
+                >
+                  <FiTrash2 /> {getText(lang, "campRemoveBtn")}
+                </button>
+              ) : (
+                <div className="camp-remove-confirm-row">
+                  <span>{getText(lang, "campRemoveConfirm")}</span>
+                  <div className="camp-remove-confirm-btns">
+                    <button
+                      type="button"
+                      className="btn-camp-remove-yes"
+                      onClick={onDeleteCamp}
+                      disabled={isSaving}
+                    >
+                      {getText(lang, "campRemoveYes")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-camp-remove-no"
+                      onClick={() => setConfirmRemove(false)}
+                      disabled={isSaving}
+                    >
+                      {getText(lang, "campCancel")}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </div>

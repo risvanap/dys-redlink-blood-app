@@ -5037,6 +5037,72 @@
   color: #ffffff;
 }
 
+.camp-banner--empty {
+  border-style: dashed;
+  opacity: 0.92;
+}
+
+.camp-remove-zone {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  justify-content: center;
+}
+
+.btn-camp-remove-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--accent-danger);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camp-remove-confirm-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.camp-remove-confirm-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-camp-remove-yes,
+.btn-camp-remove-no {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-camp-remove-yes {
+  background: var(--accent-danger);
+  color: #ffffff;
+  border: none;
+}
+
+.btn-camp-remove-no {
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border);
+}
+
 .btn-thankyou-wa {
   flex: 1;
   padding: 12px;
