@@ -296,12 +296,12 @@ export default function DonorDirectoryView({
               <FiDownload /> {getText(lang, "exportCsv")}
             </button>
           )}
-          {filteredDonors.length > 0 && onShareList && (
+          {isAdmin && filteredDonors.length > 0 && onShareList && (
             <button
               type="button"
               className="btn-wa-list-share"
               onClick={onShareList}
-              title="Share filtered donor list to WhatsApp group"
+              title="Share filtered donor list to WhatsApp group (Admin Only)"
             >
               <FaWhatsapp /> {getText(lang, "shareList")}
             </button>

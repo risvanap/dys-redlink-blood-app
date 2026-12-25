@@ -1289,8 +1289,12 @@ function App() {
     }
   };
 
-  // Share filtered donor list straight to WhatsApp group
+  // Share filtered donor list straight to WhatsApp group (Admin Only)
   const handleShareDonorList = () => {
+    if (!isAdmin) {
+      showToast("error", "Admin login required to share donor list.");
+      return;
+    }
     if (!filteredDonors.length) {
       showToast("error", "No matching donors to share.");
       return;

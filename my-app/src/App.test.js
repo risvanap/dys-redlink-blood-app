@@ -228,17 +228,6 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Toggle Language/i }));
     expect(screen.getByText(/Find Blood Donors/i)).toBeInTheDocument();
 
-    // Quick WhatsApp List Share opens wa.me with formatted donor list
-    const openSpy = jest.spyOn(window, "open").mockImplementation(() => null);
-    fireEvent.click(screen.getByRole("button", { name: /Share List/i }));
-    expect(openSpy).toHaveBeenCalledTimes(1);
-    const sharedUrl = decodeURIComponent(openSpy.mock.calls[0][0]);
-    expect(sharedUrl).toContain("https://wa.me/?text=");
-    expect(sharedUrl).toContain("DYS REDLINK");
-    expect(sharedUrl).toContain("Neha Nair");
-    expect(sharedUrl).toContain("Resting");
-    openSpy.mockRestore();
-
     // Bilingual blood donation photo banner (English & Malayalam, overlay variant)
     expect(container.querySelector(".dys-quote-card")).toBeInTheDocument();
     expect(container.querySelector(".dys-stage.dys-overlay")).toBeInTheDocument();
@@ -251,11 +240,12 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     fireEvent.click(screen.getByRole("button", { name: /Next quote/i }));
     expect(screen.getByText(/Donate blood today/i)).toBeInTheDocument();
 
-    // Non-admin user sees Edit, NOT Delete, NOT Export CSV and NOT Eligible Soon
+    // Non-admin user sees Edit, NOT Delete, NOT Export CSV, NOT Eligible Soon and NOT Share List
     expect(container.querySelector(".donor-card-edit-btn")).toBeInTheDocument();
     expect(container.querySelector(".donor-card-menu-btn")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Export CSV/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Eligible Soon/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Share List/i })).not.toBeInTheDocument();
 
     // Thank You Donor Card button ONLY appears for same-day donors
     expect(screen.queryByLabelText(/Thank You card for Arjun Menon/i)).not.toBeInTheDocument();
@@ -282,6 +272,17 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     expect(container.querySelector(".donor-card-menu-btn")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Edit Camp/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /View List/i })).toBeInTheDocument();
+
+    // Admin-only Quick WhatsApp List Share opens wa.me with formatted donor list
+    const openSpy = jest.spyOn(window, "open").mockImplementation(() => null);
+    fireEvent.click(screen.getByRole("button", { name: /Share List/i }));
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    const sharedUrl = decodeURIComponent(openSpy.mock.calls[0][0]);
+    expect(sharedUrl).toContain("https://wa.me/?text=");
+    expect(sharedUrl).toContain("DYS REDLINK");
+    expect(sharedUrl).toContain("Neha Nair");
+    expect(sharedUrl).toContain("Resting");
+    openSpy.mockRestore();
 
     // Admin sees Eligible Soon (1) and WhatsApp reminder link inside modal
     fireEvent.click(screen.getByRole("button", { name: /Eligible Soon \(1\)/i }));
