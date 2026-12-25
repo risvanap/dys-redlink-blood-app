@@ -417,6 +417,8 @@ function App() {
       time: campData.time?.trim() || DEFAULT_UPCOMING_CAMP.time,
       location: campData.location?.trim() || DEFAULT_UPCOMING_CAMP.location,
       supportBy: campData.supportBy?.trim() || "",
+      contactPhone: campData.contactPhone?.trim() || "",
+      note: campData.note?.trim() || "",
       updatedAt: new Date().toISOString()
     };
     try {

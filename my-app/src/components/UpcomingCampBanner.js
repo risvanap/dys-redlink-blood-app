@@ -71,6 +71,19 @@ export default function UpcomingCampBanner({
         {data.supportBy && (
           <p className="camp-support-line">Supported by: {data.supportBy}</p>
         )}
+        {data.note && (
+          <p className="camp-support-line">{data.note}</p>
+        )}
+        {data.contactPhone && (
+          <p className="camp-support-line">
+            <a
+              href={`tel:${String(data.contactPhone).replace(/\D/g, "")}`}
+              style={{ color: "inherit", textDecoration: "none", fontWeight: 700 }}
+            >
+              <FiPhone style={{ verticalAlign: "-2px" }} /> {data.contactPhone}
+            </a>
+          </p>
+        )}
       </div>
 
       <div className="camp-banner-actions">
@@ -380,6 +393,30 @@ export function EditCampModal({
               value={form.supportBy || ""}
               onChange={(e) => setForm({ ...form, supportBy: e.target.value })}
             />
+          </div>
+
+          <div className="modal-two-col">
+            <div>
+              <label className="form-group-label">Contact Phone</label>
+              <input
+                type="tel"
+                inputMode="tel"
+                className="search-input-field modal-input-compact"
+                placeholder="e.g. 9876543210"
+                value={form.contactPhone || ""}
+                onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="form-group-label">Note / Extra Info</label>
+              <input
+                type="text"
+                className="search-input-field modal-input-compact"
+                placeholder="e.g. Free refreshments"
+                value={form.note || ""}
+                onChange={(e) => setForm({ ...form, note: e.target.value })}
+              />
+            </div>
           </div>
 
           <div className="modal-actions" style={{ marginTop: "6px" }}>
