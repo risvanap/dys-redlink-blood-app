@@ -150,6 +150,33 @@ export function isDonatedToday(lastDonatedDate, nowMs = Date.now()) {
   );
 }
 
+export function getDonationHistory(donor) {
+  if (!donor) return [];
+  const raw = Array.isArray(donor.donationHistory) ? donor.donationHistory : [];
+  const set = new Set(
+    raw
+      .map((d) => String(d || "").trim())
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  );
+  if (donor.lastDonatedDate && /^\d{4}-\d{2}-\d{2}$/.test(String(donor.lastDonatedDate).trim())) {
+    set.add(String(donor.lastDonatedDate).trim());
+  }
+  return Array.from(set).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+}
+
+export function getDonationCount(donor) {
+  if (!donor) return 0;
+  const history = getDonationHistory(donor);
+  const explicit = Number(donor.donationCount) || 0;
+  return Math.max(explicit, history.length);
+}
+
+export function getHeroBadge(count) {
+  if (count >= 5) return { tier: "hero", label: "Super Hero", shortLabel: "Hero" };
+  if (count >= 3) return { tier: "star", label: "Star Donor", shortLabel: "Star" };
+  return null;
+}
+
 export function getDonorEligibility(lastDonatedDate, nowMs = Date.now()) {
   if (!lastDonatedDate || typeof lastDonatedDate !== "string") {
     return {

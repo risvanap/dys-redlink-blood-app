@@ -28,7 +28,9 @@ import {
   normalizePhone10,
   getDonorEligibility,
   getCompatibleDonors,
-  isDonatedToday
+  isDonatedToday,
+  getDonationHistory,
+  getDonationCount
 } from "./data/bloodData";
 import { useViewport } from "./hooks/useViewport";
 import DesktopLayout from "./layouts/DesktopLayout";
@@ -57,6 +59,7 @@ import {
 } from "./components/UpcomingCampBanner";
 import ThankYouCardModal from "./components/ThankYouCardModal";
 import SosPosterModal from "./components/SosPosterModal";
+import DonationHistoryModal from "./components/DonationHistoryModal";
 
 function App() {
   const { isMobile } = useViewport(900);
@@ -91,9 +94,10 @@ function App() {
   // Compatible blood group filter triggered from SOS card
   const [compatibleForGroup, setCompatibleForGroup] = useState(null);
 
-  // Shareable Thank You Donor Card & SOS Poster modals
+  // Shareable Thank You Donor Card, SOS Poster & Donation History modals
   const [thankYouDonor, setThankYouDonor] = useState(null);
   const [sosPosterReq, setSosPosterReq] = useState(null);
+  const [historyDonor, setHistoryDonor] = useState(null);
 
   // Active tab: 'find' | 'sos' | 'register' | 'blood-banks' | 'compatibility' | 'guide'
   const [activeTab, setActiveTab] = useState("find");
@@ -769,12 +773,15 @@ function App() {
     }
 
     setIsSubmitting(true);
+    const trimmedDate = lastDonatedDate || "";
     const newDonorPayload = {
       name: name.trim(),
       phone: cleanPhone,
       blood: blood.trim(),
       place: place.trim(),
-      lastDonatedDate: lastDonatedDate || "",
+      lastDonatedDate: trimmedDate,
+      donationHistory: trimmedDate ? [trimmedDate] : [],
+      donationCount: trimmedDate ? 1 : 0,
       createdAt: new Date().toISOString()
     };
     try {
@@ -931,15 +938,23 @@ function App() {
     }
 
     setIsSavingDonor(true);
+    const previousDonor = donors.find((d) => d.id === editingDonorId);
+    const prevHistory = getDonationHistory(previousDonor);
+    const nextDate = editDonorForm.lastDonatedDate || "";
+    const nextHistory = Array.from(
+      new Set(nextDate ? [nextDate, ...prevHistory] : prevHistory)
+    ).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+    const nextCount = Math.max(getDonationCount(previousDonor), nextHistory.length);
     const updatedFields = {
       name: editDonorForm.name.trim(),
       phone: cleanPhone,
       blood: editDonorForm.blood,
       place: editDonorForm.place.trim(),
-      lastDonatedDate: editDonorForm.lastDonatedDate || "",
+      lastDonatedDate: nextDate,
+      donationHistory: nextHistory,
+      donationCount: nextCount,
       updatedAt: new Date().toISOString()
     };
-    const previousDonor = donors.find((d) => d.id === editingDonorId);
     const markedDonatedToday =
       isDonatedToday(updatedFields.lastDonatedDate) &&
       !isDonatedToday(previousDonor?.lastDonatedDate);
@@ -1111,6 +1126,7 @@ function App() {
             onDelete={requestDelete}
             onToggleUnavailable={handleToggleDonorUnavailable}
             onOpenThankYou={(donor) => setThankYouDonor(donor)}
+            onOpenHistory={(donor) => setHistoryDonor(donor)}
             onNavigateRegister={() => setActiveTab("register")}
             onOpenPhoto={(idx) => setLightboxIndex(idx)}
             onOpenGallery={() => setActiveTab(isMobile ? "guide" : "gallery")}
@@ -1345,6 +1361,14 @@ function App() {
         req={sosPosterReq}
         lang={lang}
         onClose={() => setSosPosterReq(null)}
+      />
+
+      <DonationHistoryModal
+        isOpen={Boolean(historyDonor)}
+        isMobile={isMobile}
+        donor={historyDonor}
+        lang={lang}
+        onClose={() => setHistoryDonor(null)}
       />
 
       {/* Toast Notifications */}

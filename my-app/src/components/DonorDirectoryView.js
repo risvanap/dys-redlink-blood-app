@@ -19,10 +19,17 @@ import {
   FiDownload,
   FiAward,
   FiUserX,
-  FiUserCheck
+  FiUserCheck,
+  FiStar
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { BLOOD_GROUPS, getCompatibleDonors, isDonatedToday } from "../data/bloodData";
+import {
+  BLOOD_GROUPS,
+  getCompatibleDonors,
+  isDonatedToday,
+  getDonationCount,
+  getHeroBadge
+} from "../data/bloodData";
 import { getText } from "../data/translations";
 import DonorCard from "./DonorCard";
 import { CampSpotlightStrip } from "./CampGalleryView";
@@ -58,6 +65,7 @@ export default function DonorDirectoryView({
   onDelete,
   onToggleUnavailable,
   onOpenThankYou,
+  onOpenHistory,
   onNavigateRegister,
   onOpenPhoto,
   onOpenGallery,
@@ -316,6 +324,8 @@ export default function DonorDirectoryView({
             <tbody>
               {filteredDonors.map((d) => {
                 const cleanPhone = (d.phone || "").toString().replace(/\D/g, "");
+                const dCount = getDonationCount(d);
+                const dHero = getHeroBadge(dCount);
                 return (
                   <tr key={d.id}>
                     <td>
@@ -325,6 +335,21 @@ export default function DonorDirectoryView({
                       <div className="table-donor-name">
                         <span>{d.name}</span>
                         <FiCheckCircle className="verified-icon" title="Voluntary Donor" />
+                        {dHero && (
+                          <span className={`hero-star-badge hero-star-badge--${dHero.tier} eligibility-badge--compact`}>
+                            <FiStar /> {dHero.tier === "hero" ? getText(lang, "superHero") : getText(lang, "starDonor")}
+                          </span>
+                        )}
+                        {dCount > 0 && (
+                          <button
+                            type="button"
+                            className="donation-count-pill eligibility-badge--compact"
+                            onClick={() => onOpenHistory?.(d)}
+                            title={getText(lang, "historyTitle")}
+                          >
+                            <FiDroplet /> {dCount}
+                          </button>
+                        )}
                         {d.isUnavailable ? (
                           <span className="eligibility-badge unavailable eligibility-badge--compact">
                             {getText(lang, "unavailable")}
@@ -476,6 +501,7 @@ export default function DonorDirectoryView({
               onDelete={onDelete}
               onToggleUnavailable={onToggleUnavailable}
               onOpenThankYou={onOpenThankYou}
+              onOpenHistory={onOpenHistory}
               variant={isMobile ? "mobile" : "desktop"}
             />
           ))}

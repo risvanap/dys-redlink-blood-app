@@ -43,6 +43,8 @@ const mockDonors = [
     place: "Palamadam",
     phone: "9998887776",
     lastDonatedDate: todayIso,
+    donationHistory: ["2025-10-01", "2026-02-01", todayIso],
+    donationCount: 3,
     createdAt: "2026-01-03T00:00:00.000Z"
   }
 ];
@@ -175,6 +177,14 @@ describe("DYS REDLINK (BLOOD DONATION ARMY) Dual Interface (PC & Mobile)", () =>
     // 90-day Eligibility badges (Arjun donated 20 days ago -> Resting; Neha -> Available Now)
     expect(screen.getByText(/Resting • 70d left/i)).toBeInTheDocument();
     expect(screen.getByText(/Available Now/i)).toBeInTheDocument();
+
+    // Donation Count, Star Donor badge & Donation History modal
+    expect(screen.getByText(/3 Donations/i)).toBeInTheDocument();
+    expect(screen.getByText(/Star Donor/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Donation history for Today Donor/i));
+    expect(screen.getByText(/Donation History/i)).toBeInTheDocument();
+    expect(screen.getByText(/2025-10-01/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close donation history modal/i));
 
     // Available Only toggle filters out resting donors
     fireEvent.click(screen.getByRole("button", { name: /Available Only/i }));

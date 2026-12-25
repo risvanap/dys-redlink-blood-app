@@ -192,7 +192,13 @@ export const TRANSLATIONS = {
     thankYouRemovePhoto: "Remove Photo",
     unavailable: "Unavailable",
     markUnavailable: "Mark Unavailable (Admin)",
-    markAvailable: "Mark Available (Admin)"
+    markAvailable: "Mark Available (Admin)",
+    donationSingle: "Donation",
+    donationsPlural: "Donations",
+    starDonor: "Star Donor",
+    superHero: "Super Hero",
+    historyTitle: "Donation History",
+    historyEmpty: "No donation dates recorded yet."
   },
   ml: {
     // Navigation
@@ -387,7 +393,13 @@ export const TRANSLATIONS = {
     thankYouRemovePhoto: "നീക്കം ചെയ്യുക",
     unavailable: "ലഭ്യമല്ല",
     markUnavailable: "Unavailable ആക്കുക (Admin)",
-    markAvailable: "Available ആക്കുക (Admin)"
+    markAvailable: "Available ആക്കുക (Admin)",
+    donationSingle: "ദാനം",
+    donationsPlural: "ദാനങ്ങൾ",
+    starDonor: "സ്റ്റാർ ഡോണർ",
+    superHero: "സൂപ്പർ ഹീറോ",
+    historyTitle: "രക്തദാന ചരിത്രം",
+    historyEmpty: "രക്തദാന തീയതികൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല."
   }
 };
 

@@ -12,11 +12,13 @@ import {
   FiClock,
   FiAward,
   FiUserX,
-  FiUserCheck
+  FiUserCheck,
+  FiStar,
+  FiDroplet
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { getText } from "../data/translations";
-import { isDonatedToday } from "../data/bloodData";
+import { isDonatedToday, getDonationCount, getHeroBadge } from "../data/bloodData";
 
 export default function DonorCard({
   donor,
@@ -29,8 +31,11 @@ export default function DonorCard({
   onDelete,
   onToggleUnavailable,
   onOpenThankYou,
+  onOpenHistory,
   variant = "desktop"
 }) {
+  const donationCount = getDonationCount(donor);
+  const heroBadge = getHeroBadge(donationCount);
   const cleanPhone = (donor.phone || "").toString().replace(/\D/g, "");
   const waHref = `https://wa.me/91${cleanPhone}?text=Hello%20${encodeURIComponent(
     donor.name || ""
@@ -73,13 +78,13 @@ export default function DonorCard({
             </div>
           )}
 
-          {(donor.isUnavailable || donor.eligibility) && (
+          {(donor.isUnavailable || donor.eligibility || donationCount > 0) && (
             <div className="eligibility-badge-row">
               {donor.isUnavailable ? (
                 <span className="eligibility-badge unavailable" title="Temporarily unreachable">
                   <FiUserX /> {getText(lang, "unavailable")}
                 </span>
-              ) : donor.eligibility.isAvailable ? (
+              ) : donor.eligibility && donor.eligibility.isAvailable ? (
                 <span
                   className="eligibility-badge available"
                   title={
@@ -90,13 +95,35 @@ export default function DonorCard({
                 >
                   <FiCheckCircle /> {getText(lang, "availableNow")}
                 </span>
-              ) : (
+              ) : donor.eligibility ? (
                 <span
                   className="eligibility-badge resting"
                   title={`Last donated: ${donor.eligibility.lastDonatedLabel}. Eligible on ${donor.eligibility.eligibleDateLabel}`}
                 >
                   <FiClock /> {getText(lang, "resting")} • {donor.eligibility.daysRemaining}d {getText(lang, "leftSuffix")}
                 </span>
+              ) : null}
+
+              {heroBadge && (
+                <span
+                  className={`hero-star-badge hero-star-badge--${heroBadge.tier}`}
+                  title={heroBadge.tier === "hero" ? getText(lang, "superHero") : getText(lang, "starDonor")}
+                >
+                  <FiStar /> {heroBadge.tier === "hero" ? getText(lang, "superHero") : getText(lang, "starDonor")}
+                </span>
+              )}
+
+              {donationCount > 0 && (
+                <button
+                  type="button"
+                  className="donation-count-pill"
+                  onClick={() => onOpenHistory?.(donor)}
+                  title={getText(lang, "historyTitle")}
+                  aria-label={`Donation history for ${donor.name}`}
+                >
+                  <FiDroplet /> {donationCount}{" "}
+                  {donationCount === 1 ? getText(lang, "donationSingle") : getText(lang, "donationsPlural")}
+                </button>
               )}
             </div>
           )}
